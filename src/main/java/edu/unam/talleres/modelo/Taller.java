@@ -1,9 +1,7 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.modelo;
 
 import java.time.LocalDate;
 
-import edu.unam.talleres.inscribir.Inscripcion;
-import edu.unam.talleres.inscribir.InscripcionException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,8 +21,10 @@ public class Taller {
     @Column(length = 100, nullable = false)
     private String nombre;
 
+    @Column(nullable = false)
     private LocalDate fecha;
 
+    @Column(nullable = false)
     private int cupo;
 
     @Version
