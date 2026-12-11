@@ -9,6 +9,7 @@ import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.BaseNavegadorIT;
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
@@ -40,8 +41,8 @@ class UC003CancelarUnaInscripcionIT extends BaseNavegadorIT {
 
         // BR-002: se conserva como constancia; BR-003: el lugar vuelve al cupo.
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -65,8 +66,8 @@ class UC003CancelarUnaInscripcionIT extends BaseNavegadorIT {
         assertThat(pagina.getByText("La inscripción ya no está vigente.")).isVisible();
         assertTrue(pagina.url().contains("/inscripciones/cancelar"));
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
-        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
+        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size());
     }
 
     @Test
@@ -87,7 +88,7 @@ class UC003CancelarUnaInscripcionIT extends BaseNavegadorIT {
         assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
                 .setName("Inscripción a talleres"))).isVisible();
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
-        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size());
+        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
     }
 }

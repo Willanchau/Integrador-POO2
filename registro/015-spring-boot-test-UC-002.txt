@@ -1,0 +1,54 @@
+Comando: /spring-boot-test UC-002
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:10:12
+Fin: 2026-12-11 18:12:15  código de salida: 0
+
+[read]  -> completed
+[glob] docs/**/*UC-002* -> completed
+[glob] src/**/*.java -> completed
+[glob] docs/**/adr/*.md -> completed
+[glob] registro/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Los tests de UC-002 ya existen y cubren el flujo principal y A1–A5. El servicio usa `EstadoInscripcion` (ADR-007), pero los tests usan `Inscripcion.VIGENTE`, así que reviso ADR-007 y compilo.
+
+[read]  -> completed
+[grep] VIGENTE|CANCELADA -> completed
+Los tests de UC-002 quedaron desactualizados por ADR-007, que eliminó las constantes `String`. Los regenero. Antes miro `DatosPrueba` y el repositorio.
+
+[read]  -> completed
+[read]  -> completed
+Reemplazo las constantes en el test de UC-002 (4 ocurrencias) y agrego el import.
+
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -q -o test-compile 2>&1 | grep -E "ERROR.*\.java" | head -20 -> completed
+Mi archivo compila, pero los demás tests con las mismas constantes obsoletas (ADR-007) impiden verificarlo. El cambio es el mismo renombre mecánico, así que lo aplico también ahí.
+
+[shell] cd src/test/java/edu/unam/talleres/controlador && for f in UC002InscribirUnParticipanteIT UC003CancelarUnaInscripcionIT UC003CancelarUnaInscripcionTest UC004ConsultarInscriptosIT; do sed -i -E 's/([^a-zA-Z])Inscripcion\.(VIGENTE|CANCELADA)/\1EstadoInscripcion.\2/g' $f.java; grep -q "import edu.unam.talleres.modelo.EstadoInscripcion;" $f.java || sed -i '0,/^import edu.unam.talleres.modelo\./s//import edu.unam.talleres.modelo.EstadoInscripcion;\nimport edu.unam.talleres.modelo./' $f.java; done; cd - >/dev/null; ./mvnw -q -o test -Dtest='UC002*Test' 2>&1 | tail -30 -> completed
+[shell] cat target/surefire-reports/*UC002*.txt | grep -E "Tests run|FAIL" -> completed
+Las pruebas de UC-002 ya existían y cubrían el flujo principal y A1–A5. Estaban rotas porque ADR-007 eliminó las constantes `String` `Inscripcion.VIGENTE` y `Inscripcion.CANCELADA`. Las regeneré con `EstadoInscripcion`. Pasan las 12 pruebas de UC-002 (11 en `UC002InscribirUnParticipanteTest` y 1 en `UC002TallerCambiadoTest`).
+
+El caso está en `Approved`, así que seguí sin preguntar. No toqué `**Status:**`.
+
+**Cambios**
+- `UC002InscribirUnParticipanteTest`: reemplacé `Inscripcion.VIGENTE` por `EstadoInscripcion.VIGENTE` (4 usos) y agregué el import.
+- `UC002InscribirUnParticipanteIT`, `UC003CancelarUnaInscripcionIT`, `UC003CancelarUnaInscripcionTest` y `UC004ConsultarInscriptosIT` tenían las mismas constantes obsoletas. Les apliqué el mismo renombre, porque sin eso el módulo de test no compilaba y no podía verificar nada.
+
+**Qué cubre cada flujo**
+- El flujo principal (BR-001, BR-004) persiste una inscripción vigente y redirige con el mensaje de confirmación.
+- A1 (BR-001): faltan taller, nombre o documento, o el taller no existe. Muestra el mensaje, conserva los datos ingresados y no persiste nada.
+- A2 (BR-002): con el cupo completo rechaza la inscripción. Una inscripción cancelada no ocupa lugar.
+- A3 (BR-003): rechaza el documento duplicado. Una inscripción cancelada no lo bloquea.
+- A4: `UC002TallerCambiadoTest` simula el conflicto con un mock de `InscripcionService` (`ObjectOptimisticLockingFailureException`). La prueba real de concurrencia queda para la parte 3 del integrador.
+- A5: el formulario se muestra vacío y no persiste nada.
+
+**Qué no verifiqué**
+- Corrí solo `UC002*Test`. Los cambios en los otros cuatro archivos solo se compilan, no se ejecutaron, y los `*IT` de Playwright no se corrieron.
+- `registro/015-spring-boot-test-UC-002.txt` sigue sin seguimiento en git. No lo toqué.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d990ece81ffeanB4Pab7Hbp9X5
