@@ -30,6 +30,7 @@ public class InscripcionService {
                 .toList();
     }
 
+    @TraducirConflicto("El taller cambió y la inscripción no quedó hecha.")
     @Transactional
     public void inscribir(Long tallerId, String nombre, String documento) {
         // UC-002 BR-001: el taller es obligatorio.
