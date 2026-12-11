@@ -74,6 +74,27 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
     }
 
     @Test
+    @UseCase(id = "UC-003", scenario = "BR-003: El lugar vuelve al cupo", businessRules = { "BR-003" })
+    void alCancelarElLugarVuelveAlCupo() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 1));
+        Inscripcion inscripcion = inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
+
+        mockMvc.perform(post("/inscripciones/cancelar")
+                        .param("inscripcionId", inscripcion.getId().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+    }
+
+    @Test
     @UseCase(id = "UC-003", scenario = "A2: El bedel abandona la cancelación")
     void elFormularioDeCancelacionMuestraLasVigentes() throws Exception {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
