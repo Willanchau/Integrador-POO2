@@ -1,0 +1,41 @@
+Comando: /spring-boot-test UC-003
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:38:17
+Fin: 2026-12-11 18:40:06  código de salida: 0
+
+[read]  -> completed
+[glob] **/*UC-003* -> completed
+[glob] src/**/*.java -> completed
+[glob] docs/**/adr/*.md -> completed
+[shell] git status --short; ls registro | tail -5 -> completed
+A test already exists. I'll read the spec, test, and service code to reconcile.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+ADR-009 exige una prueba de concurrencia de UC-003 y no existe. Voy a seguir el patrón de la de UC-002.
+
+[read]  -> completed
+[read]  -> completed
+[write]  -> completed
+[shell] ./mvnw -q test -Dtest='UC003*Test' 2>&1 | tail -40 -> completed
+[shell] for i in 1 2 3; do ./mvnw -q test -Dtest='UC003*Test' 2>&1 | grep -E "Tests run|FAIL|ERROR" | head -5; echo "exit ${PIPESTATUS[0]}"; done; ls target/surefire-reports | grep UC003; grep -h "tests=" target/surefire-reports/TEST-*UC003*.xml | head -3 -> completed
+Las pruebas de UC-003 pasan. Corrí tres veces seguidas `UC003*Test` y las tres terminaron con exit 0.
+
+UC-003 ya tenía `UC003CancelarUnaInscripcionTest`, con 5 tests en verde. Esa clase cubre el flujo principal, A1 (inscripción ya cancelada e inexistente), A2, BR-001, BR-002 y BR-003. Lo que faltaba era la prueba de concurrencia que exige ADR-009.
+
+Agregué `src/test/java/edu/unam/talleres/servicio/UC003ConcurrenciaTest.java`, con un solo test, `soloUnaDeVariasCancelacionesSimultaneasTerminaBien`. Lanza 8 hilos que cancelan la misma inscripción a la vez y exige tres cosas:
+- Exactamente una cancelación termina bien.
+- El resto recibe una excepción de dominio con el mensaje «La inscripción ya no está vigente.».
+- La inscripción queda cancelada y no se borra.
+
+Tengo dos observaciones:
+- En esas corridas aparece un aviso `HHH90010101` de Hibernate («Closing shared session…») en uno de los hilos. No hizo fallar nada.
+- `target/surefire-reports` también tiene `UC003CancelarUnaInscripcionIT` y `UC003InscripcionYaNoVigenteTest`, pero este último no aparece en el listado de fuentes que obtuve. No lo revisé.
+
+No toqué `**Status:**` (sigue en `Approved`) ni corrí la auditoría.
+
+Siguiente: /coverage-check UC-003
+
+Sesión: ses_d98f517a6ffeJ4aFxww3dqjQFD
