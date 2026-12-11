@@ -1,0 +1,73 @@
+Comando: /implement UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 19:40:20
+Fin: 2026-12-11 19:42:38  código de salida: 0
+
+[read]  -> completed
+[shell] git status --short; git log --oneline -5 -> completed
+[read]  -> error
+[shell] Get-ChildItem -Recurse -File docs | Select-Object -ExpandProperty FullName; echo "---REGISTRO---"; Get-Content registro/031-implement-UC-001.txt -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-ChildItem -Recurse -File src -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName; echo "---POM---"; Get-ChildItem pom.xml, src/main/resources/application.properties, src/main/resources/application.yml -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-Content pom.xml; echo "===PROPS==="; Get-Content src/main/resources/application.properties -> completed
+[shell] Get-ChildItem docs/adr/*.md | ForEach-Object { echo "===== $($_.Name) ====="; Get-Content $_.FullName } -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] new Taller\( -> completed
+Ya leí el caso, los requisitos enlazados, glosario, modelo de entidades, ADRs, `pantalla.md` y el código existente. Hay implementación previa de UC-001, pero **no** tiene la fecha límite de inscripción que la especificación y ADR-010 exigen. Reconciliación, no duplicación.
+
+[write]  -> completed
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[write]  -> completed
+[write]  -> completed
+[write]  -> completed
+[write]  -> completed
+[shell] mvn -q compile 2>&1 | Select-Object -Last 40 -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Listo. UC-001 ya existía implementado, así que **reconcilié** en lugar de duplicar. Lo que faltaba era la fecha límite de inscripción que ahora exigen la especificación (BR-001, BR-005) y ADR-010.
+
+**Cambios**
+
+- `modelo/Taller.java`: nuevo campo `fechaLimite` (`fecha_limite`). El constructor ahora recibe la fecha de alta y valida:
+  - BR-001: nombre, fecha de inicio, fecha límite y cupo obligatorios.
+  - BR-002: cupo entre 1 y 100.
+  - BR-004: nombre de hasta 100 caracteres.
+  - BR-005: inicio posterior al alta; límite posterior al alta y no posterior al inicio.
+  - Se fue `LocalDate.now()` de la entidad (ADR-010). Los comentarios `UC-001 BR-XXX` quedaron sobre cada validación.
+- `RelojConfig.java` (nuevo): bean `Clock` con zona `America/Argentina/Buenos_Aires`, como pide ADR-010.
+- `servicio/TallerService.java`: inyecta el `Clock` y pasa `LocalDate.now(reloj)` como fecha de alta.
+- `controlador/TallerController.java`: recibe `fechaLimite`, parsea ambos campos con `dd/mm/aaaa` estricto y devuelve mensajes en español que dicen **cuál** dato falta o falla (NFR-002), sin perder lo ingresado.
+- `dto/FormularioAltaTaller.java`: se agregó `fechaLimite` al record y a `conError`.
+- `jte/alta/formulario.jte`: campo «Fecha límite de inscripción» con el valor preservado; rótulo «Fecha de inicio» para el otro.
+- `db/migration/V003__add_fecha_limite_to_taller.sql` (nuevo): agrega la columna, hace backfill con `fecha` y recién después la declara `NOT NULL`. V001 y V002 sin tocar.
+
+**Verificación**
+
+- `mvn -q compile` pasa, incluida la generación de plantillas JTE (una plantilla mal tipada habría fallado).
+- No toqué `**Status:**` (sigue `Approved`) ni creé tests.
+
+**Preguntas abiertas:** ninguna. La especificación cubre A1, A2 y las cinco reglas sin ambigüedad.
+
+Un aviso importante: el constructor de `Taller` cambió de firma, así que `DatosPrueba`, `TallerTest` e `InscripcionTest` van a dejar de compilar. ADR-010 ya lo anticipa: esas pruebas se regeneran con el skill de pruebas, no a mano acá.
+
+Siguiente: `/spring-boot-test UC-001`
+
+Sesión: ses_d98bc4727ffeVDr4NxeAMTnfG0

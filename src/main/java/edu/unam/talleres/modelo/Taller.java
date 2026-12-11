@@ -24,6 +24,9 @@ public class Taller {
     @Column(nullable = false)
     private LocalDate fecha;
 
+    @Column(name = "fecha_limite", nullable = false)
+    private LocalDate fechaLimite;
+
     @Column(nullable = false)
     private int cupo;
 
@@ -34,16 +37,28 @@ public class Taller {
     }
 
     // UC-001 BR-003: el taller nace abierto; no existe otro estado.
-    public Taller(String nombre, LocalDate fecha, int cupo) {
-        // UC-001 BR-001: el nombre, la fecha y el cupo son obligatorios.
+    public Taller(String nombre, LocalDate fecha, LocalDate fechaLimite, int cupo, LocalDate fechaAlta) {
+        // UC-001 BR-001: el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios.
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
         }
         if (fecha == null) {
-            throw new TallerException("La fecha es obligatoria.");
+            throw new TallerException("La fecha de inicio es obligatoria.");
         }
-        if (!fecha.isAfter(LocalDate.now())) {
-            throw new TallerException("La fecha debe ser posterior a la fecha actual.");
+        if (fechaLimite == null) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        // UC-001 BR-004: el nombre del taller admite hasta cien caracteres.
+        if (nombre.strip().length() > 100) {
+            throw new TallerException("El nombre del taller admite hasta cien caracteres.");
+        }
+        // UC-001 BR-005: la fecha de inicio y la fecha límite son posteriores al alta, y la límite no es posterior a la de inicio.
+        if (!fecha.isAfter(fechaAlta)) {
+            throw new TallerException("La fecha de inicio debe ser posterior a la fecha actual.");
+        }
+        if (!fechaLimite.isAfter(fechaAlta) || fechaLimite.isAfter(fecha)) {
+            throw new TallerException(
+                    "La fecha límite de inscripción debe ser posterior a la fecha actual y no posterior a la fecha de inicio.");
         }
         // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
         if (cupo < 1 || cupo > 100) {
@@ -51,6 +66,7 @@ public class Taller {
         }
         this.nombre = nombre.strip();
         this.fecha = fecha;
+        this.fechaLimite = fechaLimite;
         this.cupo = cupo;
     }
 
