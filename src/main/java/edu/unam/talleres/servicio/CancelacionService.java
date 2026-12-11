@@ -36,14 +36,16 @@ public class CancelacionService {
     @TraducirConflicto("La inscripción ya no está vigente.")
     @Transactional
     public void cancelar(Long inscripcionId) {
-        Inscripcion inscripcion = inscripcionId == null ? null
-                : inscripciones.findById(inscripcionId).orElse(null);
-        if (inscripcion == null) {
+        // ADR-009: primero se bloquea el taller (ADR-003) y recién después se lee la
+        // inscripción, para que una cancelación concurrente no pase inadvertida.
+        Long tallerId = inscripcionId == null ? null
+                : inscripciones.buscarTallerId(inscripcionId).orElse(null);
+        if (tallerId == null) {
             throw new InscripcionException("La inscripción ya no está vigente.");
         }
-        // La cancelación toca el taller en la misma transacción: si otro movimiento
-        // lo cambió, la confirmación falla con bloqueo optimista (ADR-003).
-        talleres.buscarParaInscribir(inscripcion.getTaller().getId());
+        talleres.buscarParaInscribir(tallerId);
+        Inscripcion inscripcion = inscripciones.findById(inscripcionId)
+                .orElseThrow(() -> new InscripcionException("La inscripción ya no está vigente."));
         inscripcion.cancelar();
         inscripciones.save(inscripcion);
         // UC-003 BR-003: el lugar vuelve al cupo; la disponibilidad sale de contar
