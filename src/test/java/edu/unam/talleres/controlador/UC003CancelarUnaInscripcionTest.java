@@ -1,6 +1,7 @@
 package edu.unam.talleres.controlador;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -34,11 +35,24 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
         Inscripcion inscripcion = inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
 
+        // Steps 1 y 2: el formulario ofrece las inscripciones vigentes con taller, nombre y documento.
+        mockMvc.perform(get("/inscripciones/cancelar"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cancelar/formulario"))
+                .andExpect(content().string(containsString("Taller de Java - Ana - 12345678")));
+
+        // Steps 3 y 4: el bedel elige, confirma y el sistema muestra la confirmación.
         mockMvc.perform(post("/inscripciones/cancelar")
                         .param("inscripcionId", inscripcion.getId().toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/inscripciones/cancelar"))
                 .andExpect(flash().attribute("mensaje", "Inscripción cancelada."));
+
+        // BR-002: la inscripción cancelada ya no se ofrece y no se borra.
+        mockMvc.perform(get("/inscripciones/cancelar"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No hay inscripciones vigentes.")))
+                .andExpect(content().string(not(containsString("Taller de Java - Ana - 12345678"))));
 
         assertEquals(1, inscripciones.count());
         assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
@@ -58,6 +72,7 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
                 .andExpect(view().name("cancelar/formulario"))
                 .andExpect(content().string(containsString("La inscripción ya no está vigente.")));
 
+        assertEquals(1, inscripciones.count());
         assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
     }
 
@@ -74,21 +89,24 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
     }
 
     @Test
-    @UseCase(id = "UC-003", scenario = "BR-003: El lugar vuelve al cupo", businessRules = { "BR-003" })
+    @UseCase(id = "UC-003", businessRules = { "BR-003" })
     void alCancelarElLugarVuelveAlCupo() throws Exception {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 1));
         Inscripcion inscripcion = inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
 
         mockMvc.perform(post("/inscripciones/cancelar")
                         .param("inscripcionId", inscripcion.getId().toString()))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/cancelar"));
 
+        // Con el cupo completo, la única forma de que otra persona entre es que el lugar haya vuelto.
         mockMvc.perform(post("/inscripciones")
                         .param("tallerId", taller.getId().toString())
-                        .param("nombre", "Ana")
-                        .param("documento", "12345678"))
+                        .param("nombre", "Luis")
+                        .param("documento", "22222222"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/inscripciones/nueva"));
+                .andExpect(redirectedUrl("/inscripciones/nueva"))
+                .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
         assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
@@ -103,8 +121,10 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
         mockMvc.perform(get("/inscripciones/cancelar"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("cancelar/formulario"))
-                .andExpect(content().string(containsString("Taller de Java - Ana - 12345678")));
+                .andExpect(content().string(containsString("Taller de Java - Ana - 12345678")))
+                .andExpect(content().string(not(containsString("Inscripción cancelada."))));
 
         assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
     }
 }
