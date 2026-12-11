@@ -1,0 +1,84 @@
+Comando: /playwright-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:53:19
+Fin: 2026-12-11 17:57:29  código de salida: 0
+
+I'll start by reading the skill file.
+
+[read]  -> completed
+[glob] docs/use_cases/*.md -> completed
+[glob] src/test/java/**/*IT.java -> completed
+[read]  -> completed
+[read]  -> completed
+Status is `Approved` — proceeding. Now let me inspect the base test infrastructure, the controller, and the template that renders this screen.
+
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/java/**/*.java -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] playwright -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls ~/.cache/ms-playwright 2>/dev/null || echo "sin navegadores" -> completed
+[read]  -> completed
+[read]  -> completed
+Now I'll reconcile the existing test with the current spec and the current template/controller.
+
+[write]  -> completed
+[edit]  -> completed
+Now let me run this browser test against the Spring Boot server.
+
+[shell] mvn -q -Dtest=NoSuchClass -Dsurefire.failIfNoSpecifiedTests=false test-compile 2>&1 | tail -20 -> completed
+[shell] mvn -q verify -Dit.test=UC004ConsultarInscriptosIT -DfailIfNoTests=false 2>&1 | tail -60 -> completed
+[grep] accesib|aria|NFR-001|NFR-002 -> completed
+[shell] ls target/failsafe-reports/ && grep -o 'scope' -c src/main/jte/consultar/inscriptos.jte -> completed
+[shell] cd /tmp && rm -rf pwj && mkdir pwj && cd pwj && unzip -o -q ~/.m2/repository/com/microsoft/playwright/driver/1.49.0/driver-1.49.0.jar 'package/lib/server/injected/*' 2>/dev/null; grep -n "columnheader" package/lib/server/injected/*.js | head -20 -> completed
+[shell] ls ~/.m2/repository/com/microsoft/playwright/ && find ~/.m2/repository/com/microsoft/playwright -name "*.jar" | head -> completed
+[shell] cd /tmp && rm -rf pwj && mkdir pwj && cd pwj && unzip -o -q ~/.m2/repository/com/microsoft/playwright/driver-bundle/1.49.0/driver-bundle-1.49.0.jar && ls | head && grep -rn "columnheader" --include=*.js . | head -20 -> completed
+Playwright 1.49 maps `<th>` without `scope` to role `cell`, not `columnheader`. I'll assert the header cells as cells instead of touching the view:
+
+[edit]  -> completed
+[shell] mvn -q verify -Dit.test=UC004ConsultarInscriptosIT -DfailIfNoTests=false 2>&1 | tail -40 -> completed
+[shell] cat target/failsafe-reports/edu.unam.talleres.controlador.UC004ConsultarInscriptosIT.txt -> completed
+[read]  -> completed
+[edit]  -> completed
+[shell] mvn -q verify -Dit.test=UC004ConsultarInscriptosIT -DfailIfNoTests=false > /tmp/uc004-run.log 2>&1; echo "exit=$?"; cat target/failsafe-reports/edu.unam.talleres.controlador.UC004ConsultarInscriptosIT.txt -> completed
+Ejecuté el skill `playwright-test` para **UC-004 — Consultar inscriptos**.
+
+## Lectura previa
+- `docs/use_cases/UC-004-consultar-inscriptos.md` → **Status: Approved** (compuerta de estado superada).
+- `docs/entity_model.md` objetivo, `ConsultaController`, `ConsultaService`, `src/main/jte/consultar/inscriptos.jte`, `src/main/jte/layout/marco.jte`, `BaseNavegadorIT`, `LimpiezaBase`, `DatosPrueba`, ADRs 003/004/005 y las pruebas hermanas UC-002/UC-003 como referencia de estilo.
+- `com.microsoft.playwright:playwright` ya está en scope `test` y Chromium ya está descargado (`chromium-1148`). No toqué el `pom.xml`.
+
+## Reconciliación de `src/test/java/edu/unam/talleres/controlador/UC004ConsultarInscriptosIT.java`
+La clase ya existía; la ajusté contra la especificación vigente y la plantilla actual, sin duplicar nada:
+
+- **Flujo principal** (`consultaLosInscriptosVigentesDeUnTaller`): comentarios `// Step 1..4`, localizadores por etiqueta/rol (`getByLabel("Taller")`, `getByRole(BUTTON, "Consultar")`, `HEADING`), y se agregó un **segundo taller** con inscripto propio para probar de verdad que el paso 3 “elige” uno y el paso 4 lista solo ese. Se afirma la cabecera `Nombre`/`Documento` (BR-002), los dos vigentes con su documento y que el cancelado (Pedro) no aparece (BR-001) vía conteo de filas (3 = cabecera + 2).
+- **A1: Taller sin inscriptos vigentes**: ahora el taller tiene una inscripción **cancelada**, de modo que el escenario prueba el mensaje en español *y* que una cancelada no “ocupa” un renglón; se afirma que no se dibuja tabla y que no se modificó ningún dato.
+- **A2: El bedel abandona la consulta**: se comprueba que antes de elegir no hay resultados y que abandona por la barra lateral (`LINK "Inicio"`, como en UC-002/UC-003) en vez de navegar por URL, con verificación final de que no hay altas, bajas ni cambios.
+
+Detalle técnico encontrado al correr: Playwright 1.49 mapea `<th>` sin `scope` al rol `cell`, no `columnheader`; por eso las cabeceras se afirman como `CELL` y **no** modifiqué la plantilla para complacer al test.
+
+## Verificación
+```
+mvn -q verify -Dit.test=UC004ConsultarInscriptosIT -DfailIfNoTests=false
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+```
+Servidor Spring Boot en puerto aleatorio, navegador Chromium, sin `waitForTimeout`. No corrí `uc-coverage` ni edité `**Status:**`.
+
+Siguiente: /coverage-check UC-004
+
+Sesión: ses_d991e43daffeaoVjJDLlUkn8tX
