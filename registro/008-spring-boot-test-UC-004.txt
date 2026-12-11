@@ -1,0 +1,88 @@
+Comando: /spring-boot-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:50:22
+Fin: 2026-12-11 17:53:16  código de salida: 0
+
+I'll start by reading the skill file.
+
+[read]  -> completed
+[glob] docs/use_cases/UC-004*.md -> completed
+[glob] src/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] FR-004|NFR-001|NFR-002|C-00[1-4] -> completed
+[glob] docs/**/glossary*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/test/resources/** -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/resources/** -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git status --short && git log --oneline -8 -> completed
+[read]  -> completed
+[shell] ls registro | tail -20 -> completed
+[read]  -> completed
+[glob] **/agents/uc-coverage.md -> completed
+[read]  -> completed
+[shell] git log --oneline --follow -- src/test/java/edu/unam/talleres/controlador/UC004ConsultarInscriptosTest.java -> completed
+[read]  -> completed
+I've read the specification and the existing tests, plus the requirements, glossary, entity model, ADRs, and project conventions. UC-004 is `Approved`, so I can write the tests. The existing file covers the flows but several assertions are weaker than the spec requires, so I'll reconcile it: main flow steps 1–4, BR-001/BR-002 and postconditions, plus A1 and A2.
+
+[write]  -> completed
+[shell] ls -1 | head -20 && test -x ./mvnw && echo "mvnw ok" -> completed
+[shell] ./mvnw -q -Dtest=UC004ConsultarInscriptosTest test -> completed
+[shell] cat target/surefire-reports/edu.unam.talleres.controlador.UC004ConsultarInscriptosTest.txt -> completed
+[shell] ./mvnw -q test -> completed
+[shell] grep -h "Tests run" target/surefire-reports/*.txt -> completed
+Listo. El caso `UC-004` está en **Status: Approved**, así que escribí las pruebas sin preguntar.
+
+## Archivo actualizado
+
+`src/test/java/edu/unam/talleres/controlador/UC004ConsultarInscriptosTest.java`
+
+Probé contra `ConsultaController` con `@SpringBootTest`, `@AutoConfigureMockMvc` y MockMvc, usando H2 en memoria con las migraciones Flyway y `LimpiezaBase` para aislar los datos.
+
+## Cobertura de la especificación
+
+| Flujo / regla | Prueba |
+|---|---|
+| Flujo principal (steps 1–4) | `muestraSoloLosInscriptosVigentesDelTaller`: verifica que se listan los talleres, que al elegir uno se ven nombre y documento de sus vigentes, y que no se cuelan los de otro taller |
+| BR-001 (solo vigentes) | La misma prueba y `avisaCuandoElTallerNoTieneInscriptosVigentes`: una inscripción cancelada no aparece |
+| BR-002 (nombre y documento) | `muestraSoloLosInscriptosVigentesDelTaller` |
+| A1: Taller sin inscriptos vigentes | `avisaCuandoElTallerNoTieneInscriptosVigentes`: mensaje en español y ninguna persona cancelada visible |
+| A2: El bedel abandona la consulta | `elFormularioDeConsultaNoModificaDatos`: se muestra la selección, no se ejecuta la consulta y no cambian los datos |
+| Postcondición de fallo / consulta | Se afirma que no se crean, modifican ni eliminan registros |
+
+Mantuve la prueba de guarda `redirigeSiElTallerNoExiste` (comportamiento del controlador ante un `tallerId` inválido, fuera de los flujos de la especificación) y la marqué como tal.
+
+## Verificación
+
+`./mvnw -q test` → 50 pruebas, 0 fallos, 0 errores. Las 4 de UC-004 pasan.
+
+No modifiqué `**Status:**` ni corrí la auditoría de cobertura.
+
+Siguiente: /coverage-check UC-004
+
+Sesión: ses_d9920f855ffebpUVsMJ16gGZ8A
