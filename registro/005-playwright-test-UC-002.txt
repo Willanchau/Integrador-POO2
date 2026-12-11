@@ -1,0 +1,86 @@
+Comando: /playwright-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:37:53
+Fin: 2026-12-11 17:42:01  código de salida: 0
+
+I'll start by reading the skill instructions.
+
+[read]  -> completed
+[glob] docs/**/*UC-002*.md -> completed
+[glob] docs/**/adr/*.md -> completed
+[glob] src/test/java/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[grep] cambió|cambio|A4|FORCE_INCREMENT -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git log --oneline -20 && git status --short -> completed
+[read]  -> completed
+[shell] ls registro/ 2>/dev/null; ls docs; cat src/main/resources/application.properties -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cat ejecutar.sh 2>/dev/null; ls -a | head -30; cat AGENTS.md | head -5 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw -q -Dit.test=UC002InscribirUnParticipanteIT verify 2>&1 | tail -25; echo "exit=$?"; grep -h -o 'tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/failsafe-reports/TEST-edu.unam.talleres.controlador.UC002InscribirUnParticipanteIT.xml 2>/dev/null -> completed
+[read]  -> completed
+Baseline is green (5 tests). Now I'll reconcile the IT with the specification: explicit step 2, preserved data in A1, postconditions, and a real abandon via the sidebar.
+
+[write]  -> completed
+[shell] ./mvnw -q -Dit.test=UC002InscribirUnParticipanteIT verify 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD" | head -20; echo "mvn_exit=$?"; grep -h -o 'tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/failsafe-reports/TEST-edu.unam.talleres.controlador.UC002InscribirUnParticipanteIT.xml -> completed
+[shell] ./mvnw -q verify 2>&1 | grep -E "ERROR|FAILURE|BUILD" | head -20; echo "---"; for f in target/failsafe-reports/TEST-*.xml; do grep -h -o 'name="edu[^"]*" time="[^"]*" tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' "$f"; done; echo "---"; grep -h -o 'tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/surefire-reports/TEST-*.xml | awk -F'"' '{t+=$2; e+=$4; s+=$6; f+=$8} END {print "surefire totals: tests="t" errors="e" skipped="s" failures="f}' -> completed
+Skill ejecutado sobre **UC-002 — Inscribir un participante** (`**Status:** Approved`, no se modificó).
+
+## Lectura previa
+
+- `docs/use_cases/UC-002-inscribir-un-participante.md`: escenario principal, A1–A5, BR-001 a BR-004.
+- ADR-001 (transacción en el servicio), ADR-003 (bloqueo optimista → A4), ADR-004 (marco y rutas), ADR-005 (paquetes por capa).
+- Pantalla real: `InscripcionController`, `InscripcionService`, `TallerRepository` (`OPTIMISTIC_FORCE_INCREMENT`), `Taller`, `Inscripcion`, `FormularioInscripcion` y `src/main/jte/inscribir/formulario.jte`.
+- Infraestructura: `BaseNavegadorIT` (`RANDOM_PORT`, Chromium), `LimpiezaBase`, `DatosPrueba`, `@UseCase`.
+
+La clase `UC002InscribirUnParticipanteIT` ya existía con 5 tests en verde. Se reconcilió en el mismo archivo, sin duplicar clases ni tocar el `pom.xml`.
+
+## Cambios en `src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteIT.java`
+
+| Escenario | Método | Ajuste |
+|---|---|---|
+| Principal | `inscribeUnParticipanteDesdeLaPantalla` | Se hizo explícito el paso 2 (encabezado y los tres campos visibles, taller listado como opción). Tras confirmar se afirma el mensaje, la ruta, el formulario limpio y la poscondición: la inscripción queda **vigente en ese taller** con nombre y documento (BR-004). |
+| A1 — datos faltantes o inválidos | `muestraElErrorDeDocumentoVacioSinPerderLosDatos` | Ahora verifica que se **conservan el taller elegido y el nombre**, como exige el paso 1 de A1. |
+| A1 — datos faltantes o inválidos | `muestraElErrorDeNombreVacioSinPerderLosDatos` | Nuevo: nombre vacío, mensaje en español, taller y documento conservados, 0 inscripciones (BR-001). |
+| A2 — cupo completo | `avisaCuandoElTallerNoTieneLugar` | Además del mensaje, afirma la poscondición de fallo: sigue habiendo una sola inscripción vigente en el taller. |
+| A3 — documento ya inscripto | `avisaCuandoLaPersonaYaEstaInscripta` | Además del mensaje, afirma que la inscripción vigente existente no se modifica ni se duplica (BR-003). |
+| A5 — abandono | `abandonaLaInscripcionSinPersistirNada` | Ahora **ingresa** nombre y documento y abandona por el enlace «Inicio» de la barra lateral (rol enlace, no URL directa), afirmando la pantalla de inicio y que no se persistió nada. |
+
+Localizadores por rol y por etiqueta; sin `page.waitForTimeout`; sin `page.request` ni accesos que el bedel no tenga.
+
+## A4 (el taller cambió durante la confirmación)
+
+No se agregó al recorrido de navegador. A4 sólo aparece cuando **otra transacción** modifica el taller entre la lectura y el commit: el POST vuelve a leer el taller con versión fresca, de modo que un cambio hecho antes de enviar el formulario no produce conflicto, y forzar dos envíos concurrentes sería una prueba no determinista. El escenario ya está cubierto por `UC002TallerCambiadoTest` (MockMvc + `@MockitoBean`, que simula `ObjectOptimisticLockingFailureException`), con la nota del propio proyecto de que el conflicto real de versión se prueba en la parte 3. Lo dejo señalado, no silenciado.
+
+## Resultado
+
+- `UC002InscribirUnParticipanteIT`: **6 tests, 0 fallos** (Chromium ya descargado).
+- Suite completa `./mvnw -q verify`: **50 tests unitarios + 16 tests de navegador, 0 fallos**.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d992c662cffe0qdadDEx0J3Qoe

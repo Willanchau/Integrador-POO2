@@ -4,6 +4,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.BaseNavegadorIT;
@@ -21,19 +23,37 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
         irA("/inscripciones/nueva");
 
+        // Step 2: el sistema muestra los talleres abiertos.
+        assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
+                .setName("Inscribir un participante"))).isVisible();
+        assertThat(pagina.getByLabel("Taller")).isVisible();
+        assertThat(pagina.getByLabel("Taller")).containsText("Taller de Java");
+        assertThat(pagina.getByLabel("Nombre")).isVisible();
+        assertThat(pagina.getByLabel("Documento")).isVisible();
+
+        // Step 3: el bedel elige el taller e ingresa nombre y documento.
         pagina.getByLabel("Taller").selectOption(taller.getId().toString());
         pagina.getByLabel("Nombre").fill("Ana");
         pagina.getByLabel("Documento").fill("12345678");
+
+        // Step 4: el bedel confirma la inscripción.
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
+        // Step 5: la inscripción queda vigente y el sistema muestra la confirmación.
         assertThat(pagina.getByText("Participante inscripto.")).isVisible();
         assertTrue(pagina.url().contains("/inscripciones/nueva"));
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+        assertThat(pagina.getByLabel("Nombre")).hasValue("");
+
+        List<Inscripcion> vigentes = inscripciones.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        assertEquals(1, vigentes.size());
+        assertEquals("Ana", vigentes.get(0).getNombre());
+        assertEquals("12345678", vigentes.get(0).getDocumento());
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
     }
 
     @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void muestraElErrorDeDocumentoVacio() {
+    void muestraElErrorDeDocumentoVacioSinPerderLosDatos() {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
         irA("/inscripciones/nueva");
 
@@ -43,6 +63,25 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
         assertThat(pagina.getByText("El documento es obligatorio.")).isVisible();
+        assertThat(pagina.getByLabel("Taller")).hasValue(taller.getId().toString());
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Ana");
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void muestraElErrorDeNombreVacioSinPerderLosDatos() {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        irA("/inscripciones/nueva");
+
+        pagina.getByLabel("Taller").selectOption(taller.getId().toString());
+        pagina.getByLabel("Nombre").fill("");
+        pagina.getByLabel("Documento").fill("12345678");
+        pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
+
+        assertThat(pagina.getByText("El nombre es obligatorio.")).isVisible();
+        assertThat(pagina.getByLabel("Taller")).hasValue(taller.getId().toString());
+        assertThat(pagina.getByLabel("Documento")).hasValue("12345678");
         assertEquals(0, inscripciones.count());
     }
 
@@ -60,6 +99,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
 
         assertThat(pagina.getByText("El taller ya no tiene lugar.")).isVisible();
         assertEquals(1, inscripciones.count());
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
     }
 
     @Test
@@ -76,20 +116,24 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
 
         assertThat(pagina.getByText("La persona ya está inscripta en el taller.")).isVisible();
         assertEquals(1, inscripciones.count());
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
     }
 
     @Test
     @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
     void abandonaLaInscripcionSinPersistirNada() {
-        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        talleres.save(DatosPrueba.taller("Taller de Java", 2));
         irA("/inscripciones/nueva");
 
         assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
                 .setName("Inscribir un participante"))).isVisible();
-        pagina.getByLabel("Taller").selectOption(taller.getId().toString());
+        pagina.getByLabel("Nombre").fill("Ana");
+        pagina.getByLabel("Documento").fill("12345678");
 
-        irA("/");
+        pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Inicio")).click();
 
+        assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
+                .setName("Inscripción a talleres"))).isVisible();
         assertEquals(0, inscripciones.count());
     }
 }
