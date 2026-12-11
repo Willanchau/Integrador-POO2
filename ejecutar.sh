@@ -13,6 +13,13 @@
 #
 # Ver ejecutar.md.
 set -u
+
+# Git Bash en Windows convierte en ruta cualquier argumento que empiece con "/"
+# (por ejemplo, el mensaje del commit) y Python escribe con la codificación de
+# la consola. Las dos cosas rompen el registro y el historial.
+export MSYS_NO_PATHCONV=1
+export PYTHONIOENCODING=utf-8
+
 MODELO="${MODELO:-opencode/deepseek-v4.1-flash-free}"
 
 if [ $# -lt 1 ]; then
@@ -103,7 +110,7 @@ else
   echo "(sin python: el detalle está en $BASE.export.json)" >> "$BASE.txt"
 fi
 
-SESION=$(grep -o '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
+SESION=$(grep -ao '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
 rm -f "$EVENTOS"
 if [ -n "$SESION" ]; then
   echo "Sesión: $SESION" >> "$BASE.txt"
@@ -122,7 +129,7 @@ Sesión: ${SESION:-desconocida}
 Registro: $BASE.txt"
 
 echo
-sed -n '/^$/,$p' "$BASE.txt" | grep -v '^\[' | tail -20
+sed -n '/^$/,$p' "$BASE.txt" | grep -av '^\[' | tail -20
 echo
 echo "Registro: $BASE.txt"
 echo "Commit:   $(git log -1 --format='%h %s')"
