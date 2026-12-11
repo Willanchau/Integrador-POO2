@@ -32,6 +32,8 @@ public class CancelacionService {
                 .toList();
     }
 
+    // UC-003 A1: si al confirmar la inscripción ya no está vigente por un conflicto (ADR-008).
+    @TraducirConflicto("La inscripción ya no está vigente.")
     @Transactional
     public void cancelar(Long inscripcionId) {
         Inscripcion inscripcion = inscripcionId == null ? null
