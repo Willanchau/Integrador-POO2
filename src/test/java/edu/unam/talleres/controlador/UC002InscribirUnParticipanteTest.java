@@ -1,0 +1,155 @@
+package edu.unam.talleres.controlador;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.util.List;
+
+import edu.unam.talleres.DatosPrueba;
+import edu.unam.talleres.LimpiezaBase;
+import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Taller;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class UC002InscribirUnParticipanteTest extends LimpiezaBase {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-001", "BR-004" })
+    void inscribeUnParticipanteEnUnTallerAbierto() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"))
+                .andExpect(flash().attribute("mensaje", "Participante inscripto."));
+
+        assertEquals(1, inscripciones.count());
+        List<Inscripcion> vigentes = inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE);
+        assertEquals(1, vigentes.size());
+        assertEquals("Ana", vigentes.get(0).getNombre());
+        assertEquals("12345678", vigentes.get(0).getDocumento());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void rechazaLaInscripcionSinTaller() throws Exception {
+        mockMvc.perform(post("/inscripciones")
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("El taller es obligatorio.")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void rechazaUnTallerInexistente() throws Exception {
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", "999")
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("El taller elegido no es válido.")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void rechazaElNombreVacio() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "")
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("El nombre es obligatorio.")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void rechazaElDocumentoVacio() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("El documento es obligatorio.")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
+    void rechazaLaInscripcionSiElCupoEstaCompleto() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 1));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "11111111"));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Luis")
+                        .param("documento", "22222222"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("El taller ya no tiene lugar.")));
+
+        assertEquals(1, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = { "BR-003" })
+    void rechazaElDocumentoDuplicado() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("La persona ya está inscripta en el taller.")));
+
+        assertEquals(1, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    void elFormularioDeInscripcionSeMuestraYNoPersisteNada() throws Exception {
+        talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("Inscribir un participante")));
+
+        assertEquals(0, inscripciones.count());
+    }
+}
