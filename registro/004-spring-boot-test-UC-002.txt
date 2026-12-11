@@ -1,0 +1,77 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:35:39
+Fin: 2026-12-11 17:37:52  código de salida: 0
+
+I'll read the skill file first.
+
+[read]  -> completed
+[glob] docs/use_cases/*.md -> completed
+[glob] src/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Now I'll reconcile the UC-002 test suite with the full specification (main flow + A1–A5).
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> error
+[edit]  -> completed
+[edit]  -> error
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[shell] mvn -q -Dtest='UC002*Test' -DfailIfNoTests=false test 2>&1 | tail -60 -> completed
+[shell] grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.controlador.UC002*.xml | sed 's/ timestamp.*//' -> completed
+[shell] mvn -q test 2>&1 | grep -E "Tests run|BUILD|ERROR|FAIL" | tail -20 -> completed
+[shell] grep -h "testsuite" target/surefire-reports/TEST-*.xml | sed -E 's/.*name="([^"]+)".*tests="([0-9]+)" errors="([0-9]+)" skipped="([0-9]+)" failures="([0-9]+)".*/\1: tests=\2 errors=\3 skipped=\4 failures=\5/' -> completed
+Skill `spring-boot-test` ejecutado sobre **UC-002 — Inscribir un participante**.
+
+## Lectura previa
+- `docs/use_cases/UC-002-inscribir-un-participante.md`: **Status: Approved** (no se tocó), flujo principal + A1–A5, BR-001 a BR-004.
+- Convención existente: `@SpringBootTest` + `@AutoConfigureMockMvc` + MockMvc, `LimpiezaBase` para la base H2 compartida, `@UseCase` ya existe en `src/main/java/edu/unam/talleres/UseCase.java`.
+- ADR leídas: ADR-001 (transacción en servicio), ADR-002 (reglas en el dominio), ADR-003 (bloqueo optimista → A4), ADR-005 (paquetes por capa).
+
+## Reconciliación con la especificación
+La suite ya cubría el camino principal y las cinco alternativas, pero faltaban efectos observables que la especificación exige. Se completó `src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteTest.java`:
+
+| Escenario | Cobertura |
+|---|---|
+| Principal | Ahora verifica también el paso 2 (los talleres abiertos se muestran) y que la inscripción queda **vigente** en ese taller (BR-001, BR-004). |
+| A1 | Nuevo `conservaLosDatosIngresadosCuandoElMensajeEsDeError`: ante el error se conservan taller elegido, nombre y documento. |
+| A2 | Nuevo `unaInscripcionCanceladaNoOcupaUnLugarDelCupo`: solo las vigentes cubren el cupo (BR-002). |
+| A3 | Nuevo `unaInscripcionCanceladaNoBloqueaElMismoDocumento`: solo una vigente bloquea el documento (BR-003). |
+| A4 | Sigue en `UC002TallerCambiadoTest` con un mock del servicio: un `@MockitoBean` en la clase principal rompería los demás casos; el conflicto real de versión se prueba aparte. |
+| A5 | El formulario se muestra con los campos vacíos, sin taller seleccionado, y no persiste nada. |
+
+## Verificación
+`mvn test` completo en verde: **UC002InscribirUnParticipanteTest 11/11**, **UC002TallerCambiadoTest 1/1**, y las demás suites del proyecto sin fallos. Esquema aplicado por Flyway en H2 (`ddl-auto` no se alteró).
+
+No generé pruebas Playwright (existe `UC002InscribirUnParticipanteIT`, es del skill de navegador y no se tocó).
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d992e6f8fffeKZtft9Wl3R13JA
