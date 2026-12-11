@@ -1,0 +1,71 @@
+Comando: /spring-boot-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:30:20
+Fin: 2026-12-11 17:32:27  código de salida: 0
+
+I'll read the skill file first.
+
+[read]  -> completed
+[glob] docs/**/UC-001* -> completed
+[shell] find . -type f -name "*.md" | head -50; echo "---"; ls -la -> completed
+[read]  -> completed
+[shell] find src -type f | sort -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ls docs/adr; echo ---; cat src/main/resources/application.properties; echo ---; cat src/main/resources/db/migration/V001__create_taller_table.sql -> completed
+[read]  -> completed
+[shell] cd docs/adr && for f in *.md; do echo "=== $f"; cat "$f"; done -> completed
+[read]  -> completed
+[shell] git log --oneline -5; git status --short; sed -n '1,80p' docs/requirements.md -> completed
+[shell] ls -la registro; echo ---; cat registro/002-spring-boot-test-UC-001.txt 2>/dev/null | head -80 -> completed
+[read]  -> completed
+[shell] ./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test 2>&1 | tail -40 -> completed
+[shell] grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.controlador.UC001DarDeAltaUnTallerTest.xml | head -2 -> completed
+The existing UC-001 test passes (6 tests). Now I'll close the gaps against the spec: step 2 of the main flow, the rendered confirmation, and the "sin perder los datos ingresados" part of A1 (NFR-002), plus the missing empty-field cases.
+
+[write]  -> completed
+[shell] ./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD" | head -20 -> completed
+[shell] grep -h -o 'tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/surefire-reports/TEST-edu.unam.talleres.controlador.UC001DarDeAltaUnTallerTest.xml -> completed
+[shell] ./mvnw -q test 2>&1 | grep -E "Tests run:|ERROR|FAILURE|BUILD" | head -30; echo "exit=$?" -> completed
+[shell] grep -h -o 'name="edu[^"]*" time="[^"]*" tests="[0-9]*" errors="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' target/surefire-reports/TEST-*.xml -> completed
+Skill `spring-boot-test` ejecutado sobre **UC-001 — Dar de alta un taller** (`**Status:** Approved`, no se modificó).
+
+## Lectura previa
+
+- `docs/use_cases/UC-001-dar-de-alta-un-taller.md`: escenario principal, A1 (datos faltantes o inválidos), A2 (abandono), BR-001/002/003.
+- `docs/requirements.md` (FR-001, NFR-002 “sin perder los datos ingresados”), `docs/entity_model.md`, `docs/adr/ADR-001…005` (transacción en servicio, reglas en la entidad, marco compartido, paquetes por capa).
+- Implementación: `TallerController`, `TallerService`, `Taller`, `FormularioAltaTaller`, `alta/formulario.jte`; convención existente `@SpringBootTest` + `@AutoConfigureMockMvc` + `LimpiezaBase` y anotación `@UseCase` ya presente en `edu.unam.talleres`.
+
+La clase ya existía (`UC001DarDeAltaUnTallerTest`). Se completó lo que faltaba respecto de la especificación, sin duplicar clases.
+
+## Cobertura del archivo `src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerTest.java`
+
+| Escenario | Método(s) | Verifica |
+|---|---|---|
+| Main Success Scenario (BR-001, BR-002, BR-003) | `daDeAltaUnTallerValido` | Paso 2: formulario con nombre, fecha y cupo. Paso 5: redirección, flash y mensaje renderizado. Persistencia exacta de nombre, fecha y cupo (taller único). |
+| A1 — nombre | `rechazaElNombreVacio` | Mensaje en español, vuelve a `alta/formulario`, conserva fecha y cupo. |
+| A1 — fecha | `rechazaLaFechaVacia`, `rechazaLaFechaConFormatoInvalido`, `rechazaLaFechaDeHoyOAnterior` | Mensaje de formato, fecha inválida conservada, fecha no posterior a hoy; nada persistido. |
+| A1 — cupo | `rechazaElCupoFueraDelRango` (0, 101, abc), `rechazaElCupoVacio` | BR-002 con mensaje y valor ingresado conservado; nada persistido. |
+| A2 — abandono | `elFormularioDeAltaSeMuestraVacioYNoPersisteNada` | Formulario vacío y `count() == 0`. |
+
+Cada método lleva `@UseCase` con el encabezado del flujo y sus `BR-*`. Los datos se construyen en el propio test (`DatosPrueba`, `JdbcTemplate`), el esquema lo aplica Flyway y no se usó `ddl-auto=create`.
+
+## Resultado
+
+- UC-001: **8 tests, 0 fallos**.
+- Suite completa `./mvnw test`: **47 tests, 0 fallos** (incluye `ArquitecturaTest`).
+
+No se editó `**Status:**` ni se corrió la auditoría de cobertura.
+
+Siguiente: `/coverage-check UC-001`
+
+Sesión: ses_d99334f88ffeofYfRCn8yf2NTK
