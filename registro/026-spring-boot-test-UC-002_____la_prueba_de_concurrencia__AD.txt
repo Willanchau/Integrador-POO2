@@ -1,0 +1,33 @@
+Comando: /spring-boot-test UC-002 — la prueba de concurrencia (ADR-008) debe provocar el conflicto de verdad: lanzar al menos 16 inscripciones simultáneas sobre el mismo taller, sin mocks, y exigir que al menos una reciba ConflictoConcurrenciaException, que ninguna reciba una excepción de Spring y que las vigentes no superen el cupo
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:40:07
+Fin: 2026-12-11 18:41:34  código de salida: 0
+
+[read]  -> completed
+[glob] **/*UC002* -> completed
+[glob] docs/**/{UC-002*,*008*} -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] class (InscripcionException|ConflictoConcurrenciaException|CupoCompleto\w*)|static Taller taller|getCupo -> completed
+[write]  -> completed
+Estoy simplificando una aserción de la prueba que escribí. Era enrevesada y usaba un estado `CANCELADA` que quizás no existe. Después compilo y corro la prueba.
+
+[edit]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2 && for i in 1 2 3; do ./mvnw -q test -Dtest=UC002ConcurrenciaTest 2>&1 | tail -15; echo "run $i exit=${PIPESTATUS[0]}"; done -> completed
+Reescribí `UC002ConcurrenciaTest` en `src/test/java/edu/unam/talleres/servicio/` y pasó en 3 corridas seguidas (exit 0 las tres).
+
+La prueba lanza 20 inscripciones simultáneas con `CyclicBarrier` sobre un mismo taller de cupo 10. No usa mocks y llama al `InscripcionService` real con la base H2 y Flyway.
+
+Exige lo siguiente:
+- **Conflicto real:** al menos una inscripción termina en `ConflictoConcurrenciaException`, con el mensaje «El taller cambió y la inscripción no quedó hecha.». Si una ronda no provoca ninguno, repite con un taller nuevo, hasta 5 rondas.
+- **Sin excepciones de Spring:** toda excepción que llega al llamador es una `InscripcionException`. Eso incluye el conflicto y el rechazo por cupo.
+- **Cupo respetado:** las inscripciones vigentes del taller nunca superan el cupo.
+
+La versión anterior usaba 8 hilos con cupo igual a 8, así que no garantizaba el conflicto. Ahora hay más hilos que lugares, y eso es lo que ejercita BR-002.
+
+No toqué `**Status:**` de UC-002, que ya está en `Approved`. No corrí la auditoría.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d98f36baefferCq0dA7in1zRvy
