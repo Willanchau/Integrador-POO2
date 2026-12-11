@@ -1,0 +1,31 @@
+Comando: /implement UC-004
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:09:32
+Fin: 2026-12-11 18:10:08  código de salida: 0
+
+[read]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat docs/use_cases/UC-004*; ls docs docs/adr docs/**/adr 2>/dev/null; git ls-files src | head -100; cat registro/014* | head -30 -> completed
+Ya existe una implementación. Reconcilio.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat src/main/java/edu/unam/talleres/controlador/ConsultaController.java src/main/java/edu/unam/talleres/servicio/ConsultaService.java src/main/java/edu/unam/talleres/dto/Consulta*.java src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java src/main/jte/consultar/inscriptos.jte; cat docs/adr/*.md | head -150; grep -n "FR-004\|NFR-00[12]\|C-00[1-4]" docs/requirements.md; cat docs/glossary.md; git log --oneline -- docs src | head -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; sed -n 1,40p docs/adr/ADR-006.md; mvn -q test-compile 2>&1 | tail -15 -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; ls; (./mvnw -q test-compile 2>&1 | tail -15) -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; ./mvnw -q compile 2>&1 | tail -5; echo rc=$?; ./mvnw -q test-compile 2>&1 | grep -c "ERROR.*java" -> completed
+`/implement UC-004` no cambió nada. La implementación ya coincide con la especificación y con los ADR, así que no toqué ningún archivo.
+
+- **Estado:** UC-004 está `Approved`. Las líneas FR-004, NFR-001, NFR-002 y C-001 a C-004 resuelven en `docs/requirements.md`.
+- **BR-001 (solo vigentes):** `ConsultaService.consulta` filtra con `EstadoInscripcion.VIGENTE`, como pide ADR-007. La marca `UC-004 BR-001` está en el servicio.
+- **BR-002 (nombre y documento):** `InscriptoOpcion` lleva solo esos dos datos, con la marca `UC-004 BR-002`. La plantilla `consultar/inscriptos.jte` los muestra.
+- **A1 (taller sin inscriptos vigentes):** la plantilla muestra "El taller no tiene inscriptos vigentes."
+- **A2 (el bedel abandona la consulta):** no necesita código, porque la consulta no modifica datos.
+- **ADR-001, 004, 005 y 006:**
+  - `@Transactional(readOnly = true)` está en el servicio.
+  - La plantilla usa `layout.marco` con `activo="consultar"`.
+  - Los paquetes son por capa.
+  - `consulta` devuelve `Optional`, y el controlador usa `map`/`orElse`.
+- **Compilación:** `./mvnw -q compile` pasa. `./mvnw -q test-compile` falla con 46 errores en las pruebas. Usan constantes viejas como `Inscripcion.VIGENTE` y `Inscripcion.CANCELADA`, que ya no existen desde ADR-007. Aparecen, por ejemplo, en `UC004ConsultarInscriptosIT`. Las pruebas no son de este skill. Hay que ajustarlas con `/spring-boot-test` y `/playwright-test`.
+- **Preguntas abiertas:** ninguna.
+
+Siguiente: /spring-boot-test UC-004
+
+Sesión: ses_d990f6b08ffecAEVi6KRopRyMd

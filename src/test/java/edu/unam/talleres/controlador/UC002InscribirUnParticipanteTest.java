@@ -16,6 +16,7 @@ import java.util.List;
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.LimpiezaBase;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
@@ -51,8 +52,8 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        List<Inscripcion> vigentes = inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE);
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        List<Inscripcion> vigentes = inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
         assertEquals(1, vigentes.size());
         assertEquals("Ana", vigentes.get(0).getNombre());
         assertEquals("12345678", vigentes.get(0).getDocumento());
@@ -167,7 +168,7 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(2, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -202,7 +203,7 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(2, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test

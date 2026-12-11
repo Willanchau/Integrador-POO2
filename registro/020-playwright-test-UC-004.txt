@@ -1,0 +1,37 @@
+Comando: /playwright-test UC-004
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:14:50
+Fin: 2026-12-11 18:16:11  código de salida: 0
+
+[read]  -> completed
+[glob] **/*UC-004* -> completed
+[glob] src/test/java/**/*.java -> completed
+[glob] docs/**/adr/*.md -> completed
+La clase IT ya existe, así que hay que reconciliar. Leo la especificación y la clase.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] Consultar|Inscriptos de|inscriptos vigentes|Mapping|Inicio -> completed
+[shell] cat registro/020-playwright-test-UC-004.txt | head -40; git status --short -> completed
+[read]  -> completed
+Los encabezados `<th>` tienen rol `columnheader`, no `cell`, así que las aserciones de «Nombre» y «Documento» fallarían. Lo corrijo y corro la prueba.
+
+[edit]  -> completed
+[shell] mvn -q test -Dtest=UC004ConsultarInscriptosIT 2>&1 | tail -40 -> completed
+[shell] ls; ./mvnw -q test -Dtest=UC004ConsultarInscriptosIT 2>&1 | tail -40 -> completed
+Playwright resuelve un `<th>` sin `scope` como `cell`, así que mi cambio estaba mal. Lo revierto y corro de nuevo.
+
+[edit]  -> completed
+[shell] ./mvnw -q test -Dtest=UC004ConsultarInscriptosIT 2>&1 | grep -E "Tests run|ERROR|FAIL|expected|waiting|at edu" | head -20 -> completed
+La prueba `UC004ConsultarInscriptosIT` ya existía y coincide con la especificación de UC-004 y con la vista `consultar/inscriptos.jte`. No cambié nada en el proyecto. Probé un cambio, falló y lo revertí. Las 3 pruebas pasan: el flujo principal, A1 y A2.
+
+- **Flujo principal:** cubre la consulta y las reglas BR-001 y BR-002. Solo aparecen los inscriptos vigentes, con nombre y documento.
+- **A1:** el taller sin inscriptos vigentes muestra el mensaje en español.
+- **A2:** abandonar la consulta no modifica datos.
+
+Los localizadores son por rol y por etiqueta, sin `waitForTimeout`. No edité `**Status:**` ni el `pom.xml`, y no corrí `uc-coverage`.
+
+Siguiente: /coverage-check UC-004
+
+Sesión: ses_d990a8f7dffejF9GK0cQvrH6fv

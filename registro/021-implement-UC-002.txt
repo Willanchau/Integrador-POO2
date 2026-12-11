@@ -1,0 +1,102 @@
+Comando: /implement UC-002
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:24:11
+Fin: 2026-12-11 18:24:44  código de salida: 0
+
+[read]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat docs/use_cases/UC-002*.md; ls docs docs/adr docs/**/adr 2>/dev/null; git ls-files | grep -v '^docs/\|^registro' | head -100; cat registro/021* | head -30 -> completed
+Ya existe implementación; reconcilio. Leo requisitos, glosario, ADR, modelo y código.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat docs/requirements.md docs/glossary.md docs/entity_model.md docs/pantalla.md docs/adr/*.md; cat src/main/java/edu/unam/talleres/{controlador/InscripcionController,servicio/InscripcionService,modelo/Inscripcion,modelo/Taller,modelo/InscripcionException,modelo/EstadoInscripcion,repositorio/*,dto/FormularioInscripcion,dto/TallerOpcion}.java src/main/jte/inscribir/formulario.jte src/main/resources/application.properties src/main/resources/db/migration/*; git status --short -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; grep -n aspectj pom.xml; grep -rn "ConflictoConcurrencia\|TraducirConflicto" src | head; cat src/main/java/edu/unam/talleres/servicio/CancelacionService.java | head -50 -> completed
+Creo la excepción, la anotación y el aspecto (ADR-008), y reconcilio servicio y controlador de UC-002.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2/src/main/java/edu/unam/talleres
+cat > modelo/ConflictoConcurrenciaException.java <<'E'
+package edu.unam.talleres.modelo;
+
+public class ConflictoConcurrenciaException extends InscripcionException {
+
+    public ConflictoConcurrenciaException(String message, Throwable cause) {
+        super(message);
+        initCause(cause);
+    }
+}
+E
+cat > servicio/TraducirConflicto.java <<'E'
+package edu.unam.talleres.servicio;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+/** Traduce un conflicto de concurrencia a ConflictoConcurrenciaException con este mensaje (ADR-008). */
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface TraducirConflicto {
+
+    String value();
+}
+E
+cat > servicio/TraducirConflictoAspect.java <<'E'
+package edu.unam.talleres.servicio;
+
+import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.stereotype.Component;
+
+// ADR-008: se ejecuta por fuera de la transacción, para ver la falla del commit.
+@Aspect
+@Component
+@Order(Ordered.LOWEST_PRECEDENCE - 100)
+public class TraducirConflictoAspect {
+
+    @Around("@annotation(traducir)")
+    public Object traducir(ProceedingJoinPoint punto, TraducirConflicto traducir) throws Throwable {
+        try {
+            return punto.proceed();
+        } catch (ConcurrencyFailureException ex) {
+            throw new ConflictoConcurrenciaException(traducir.value(), ex);
+        }
+    }
+}
+E
+python3 - <<'E'
+p='servicio/InscripcionService.java'
+s=open(p).read()
+s=s.replace("    @Transactional\n    public void inscribir","    @TraducirConflicto(\"El taller cambió y la inscripción no quedó hecha.\")\n    @Transactional\n    public void inscribir")
+open(p,'w').write(s)
+p='controlador/InscripcionController.java'
+s=open(p).read()
+s=s.replace("import org.springframework.orm.ObjectOptimisticLockingFailureException;\n","")
+i=s.index("        } catch (ObjectOptimisticLockingFailureException")
+j=s.index("    private Long taller")
+s=s[:i]+"        }\n    }\n\n"+s[j:]
+open(p,'w').write(s)
+E
+cd /home/pitumdn/Proyectos/Integrador-POO2; sed -n 28,50p src/main/java/edu/unam/talleres/controlador/InscripcionController.java; ./mvnw -q test-compile 2>&1 | tail -20 -> completed
+Reconcilié UC-002 con ADR-008. `mvn test-compile` pasa sin errores. No corrí los tests.
+
+**Estado:** `Approved`. Los requisitos FR-002, NFR-001, NFR-002 y C-001 a C-004 resuelven. Entidades, repositorios, servicio, controlador y plantilla ya existían, y las reglas BR-001 a BR-004 ya tenían su marca `UC-002 BR-xxx`. No dupliqué nada.
+
+**Qué cambió.** Solo A4 (el taller cambió durante la confirmación) no cumplía ADR-008. El controlador capturaba `ObjectOptimisticLockingFailureException`, una excepción de Spring. Ahora:
+- **Excepción nueva:** `modelo/ConflictoConcurrenciaException`, subclase de `InscripcionException`.
+- **Anotación y aspecto nuevos:** `servicio/TraducirConflicto` y `servicio/TraducirConflictoAspect`. El aspecto corre por fuera de la transacción, para ver la falla del commit. Traduce `ConcurrencyFailureException` a la excepción de dominio con el mensaje de la anotación.
+- **Servicio:** `InscripcionService.inscribir` lleva `@TraducirConflicto("El taller cambió y la inscripción no quedó hecha.")`.
+- **Controlador:** `InscripcionController` ya no importa nada de Spring de persistencia. Su `catch (InscripcionException)` muestra el mensaje de A4.
+
+**Aviso para el siguiente paso.** `UC002TallerCambiadoTest` simula el conflicto con un mock que lanza la excepción de Spring. Con ADR-008 deja de valer, y hay que regenerarlo con `/spring-boot-test UC-002`. No toqué tests.
+
+**Fuera de alcance.** `CancelacionService` (UC-003 A1) y `CancelacionController` siguen con el patrón viejo. Hay que reconciliarlos con `/implement UC-003`.
+
+**Preguntas abiertas:** ninguna.
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: ses_d9901fe69ffeQcn33qQ8LguuSC

@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.LimpiezaBase;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
@@ -55,8 +56,8 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
                 .andExpect(content().string(not(containsString("Taller de Java - Ana - 12345678"))));
 
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
-        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
+        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size());
     }
 
     @Test
@@ -73,7 +74,7 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
                 .andExpect(content().string(containsString("La inscripción ya no está vigente.")));
 
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
     }
 
     @Test
@@ -108,8 +109,8 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
                 .andExpect(redirectedUrl("/inscripciones/nueva"))
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size());
     }
 
     @Test
@@ -124,7 +125,7 @@ class UC003CancelarUnaInscripcionTest extends LimpiezaBase {
                 .andExpect(content().string(containsString("Taller de Java - Ana - 12345678")))
                 .andExpect(content().string(not(containsString("Inscripción cancelada."))));
 
-        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size());
-        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size());
+        assertEquals(1, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size());
+        assertEquals(0, inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size());
     }
 }

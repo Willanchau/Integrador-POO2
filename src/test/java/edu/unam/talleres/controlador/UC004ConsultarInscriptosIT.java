@@ -8,6 +8,7 @@ import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.BaseNavegadorIT;
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
@@ -90,7 +91,7 @@ class UC004ConsultarInscriptosIT extends BaseNavegadorIT {
 
         // La consulta no modifica datos: la inscripción cancelada sigue cancelada.
         assertEquals(1, inscripciones.count());
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -114,7 +115,7 @@ class UC004ConsultarInscriptosIT extends BaseNavegadorIT {
 
         // A2: el sistema descarta la consulta y no se crea, modifica ni elimina ningún dato.
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
         assertEquals(1, talleres.count());
     }
 }

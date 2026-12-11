@@ -11,6 +11,7 @@ import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.BaseNavegadorIT;
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
@@ -44,11 +45,11 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         assertTrue(pagina.url().contains("/inscripciones/nueva"));
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
 
-        List<Inscripcion> vigentes = inscripciones.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        List<Inscripcion> vigentes = inscripciones.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE);
         assertEquals(1, vigentes.size());
         assertEquals("Ana", vigentes.get(0).getNombre());
         assertEquals("12345678", vigentes.get(0).getDocumento());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -99,7 +100,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
 
         assertThat(pagina.getByText("El taller ya no tiene lugar.")).isVisible();
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -116,7 +117,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
 
         assertThat(pagina.getByText("La persona ya está inscripta en el taller.")).isVisible();
         assertEquals(1, inscripciones.count());
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test

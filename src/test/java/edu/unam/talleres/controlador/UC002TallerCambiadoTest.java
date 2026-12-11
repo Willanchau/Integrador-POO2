@@ -14,6 +14,7 @@ import java.util.List;
 
 import edu.unam.talleres.LimpiezaBase;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.servicio.InscripcionService;
 import org.junit.jupiter.api.Test;
@@ -25,8 +26,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Prueba de la pantalla para el flujo A4 de UC-002. Simula el conflicto con un
- * mock; la prueba real de concurrencia se agrega en la parte 3 del integrador.
+ * Prueba de la pantalla para el flujo A4 de UC-002. El mock lanza la excepción
+ * de dominio que produce el aspecto (ADR-008); la traducción real se prueba en
+ * {@code UC002ConcurrenciaTest}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,7 +44,8 @@ class UC002TallerCambiadoTest extends LimpiezaBase {
     @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación")
     void muestraElMensajeCuandoElTallerCambio() throws Exception {
         when(servicio.talleres()).thenReturn(List.of());
-        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, 1L))
+        doThrow(new ConflictoConcurrenciaException("El taller cambió y la inscripción no quedó hecha.",
+                new ObjectOptimisticLockingFailureException(Taller.class, 1L)))
                 .when(servicio).inscribir(anyLong(), anyString(), anyString());
 
         mockMvc.perform(post("/inscripciones")

@@ -1,0 +1,29 @@
+Comando: /spring-boot-test UC-004
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:14:14
+Fin: 2026-12-11 18:14:50  código de salida: 0
+
+[read]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat docs/use_cases/UC-004*.md; ls registro | tail -3; git status --short; find src -name '*.java' | grep -v '/model' | head -80; find src/test -type f; ls docs/adr docs/**/adr 2>/dev/null; cat registro/019-spring-boot-test-UC-004.txt | head -30 -> completed
+A UC-004 test already exists. I'll review it against the spec and run it.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat src/test/java/edu/unam/talleres/controlador/UC004ConsultarInscriptosTest.java src/main/java/edu/unam/talleres/controlador/ConsultaController.java src/main/java/edu/unam/talleres/servicio/ConsultaService.java; ls src/main/jte src/main/resources/templates 2>/dev/null -> completed
+The test is already complete and covers the main flow, A1, A2 and the guard. I'll run it.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; ./mvnw -q -o test -Dtest=UC004ConsultarInscriptosTest 2>&1 | tail -30; echo EXIT=${PIPESTATUS[0]} -> completed
+Las pruebas de UC-004 ya existían (`UC004ConsultarInscriptosTest`), y las corrí: pasan (exit 0). No hice cambios en el proyecto.
+
+El caso está `Approved`, así que no hizo falta preguntar nada. La clase cubre la especificación así:
+
+| Test | Cubre |
+|---|---|
+| `muestraSoloLosInscriptosVigentesDelTaller` | Flujo principal, BR-001 (las canceladas no aparecen) y BR-002 (nombre y documento). También comprueba que no se modifican datos. |
+| `avisaCuandoElTallerNoTieneInscriptosVigentes` | A1: muestra el mensaje y no lista inscriptos. |
+| `elFormularioDeConsultaNoModificaDatos` | A2: se ven los talleres, no se elige ninguno y no cambia ningún dato. |
+| `redirigeSiElTallerNoExiste` | Guarda del controlador ante un `tallerId` inválido. No es un flujo de la especificación. |
+
+Cada método lleva `@UseCase`. Los datos se arman en el propio test y el esquema lo aplica Flyway sobre H2.
+
+Siguiente: /playwright-test UC-004
+
+Sesión: ses_d990b1c36ffe6KkB6zeX6Omsv5

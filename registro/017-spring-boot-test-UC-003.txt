@@ -1,0 +1,40 @@
+Comando: /spring-boot-test UC-003
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:12:58
+Fin: 2026-12-11 18:13:33  código de salida: 0
+
+[read]  -> completed
+[glob] docs/**/*UC-003* -> completed
+[glob] src/**/*.java -> completed
+[glob] docs/**/adr/*.md -> completed
+[glob] registro/* -> completed
+Ya existe un test para UC-003. Leo la especificación y el test existente.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+La clase ya existe y cubre el flujo principal, A1 y A2. Ejecuto la prueba para verificarla.
+
+[shell] ls; (./mvnw -q -o test -Dtest=UC003CancelarUnaInscripcionTest 2>&1 || mvn -q -o test -Dtest=UC003CancelarUnaInscripcionTest 2>&1) | tail -40 -> completed
+Las pruebas de UC-003 pasan. `mvnw -q` terminó sin ningún fallo y la salida no muestra errores.
+
+**Estado:** `UC003CancelarUnaInscripcionTest` ya existía en `src/test/java/edu/unam/talleres/controlador/`. Lo revisé contra la especificación y no hizo falta cambiar nada. Solo ejecuté la clase `UC003CancelarUnaInscripcionTest`, no el resto de la suite.
+
+El `**Status:**` de UC-003 es `Approved`, así que no hubo que preguntar nada.
+
+| Escenario | Test | Reglas |
+|---|---|---|
+| Flujo principal | `cancelaUnaInscripcionVigente` | BR-001, BR-002, BR-003 |
+| A1: la inscripción ya no está vigente (ya cancelada) | `rechazaUnaInscripcionYaCancelada` | BR-001 |
+| A1 (la inscripción no existe) | `rechazaUnaInscripcionInexistente` | BR-001 |
+| Flujo principal, regla BR-003: el lugar vuelve al cupo | `alCancelarElLugarVuelveAlCupo` | BR-003 |
+| A2: el bedel abandona la cancelación | `elFormularioDeCancelacionMuestraLasVigentes` | — |
+
+- **A1:** los dos tests vuelven a la vista `cancelar/formulario` con el mensaje "La inscripción ya no está vigente." y no cambian ningún estado.
+- **BR-003:** el test llena el cupo, cancela y luego inscribe a otra persona. La inscripción nueva se acepta, así que el lugar volvió.
+- **A2:** el test solo comprueba que abrir el formulario no cancela nada. Es una verificación débil, porque abandonar no tiene ninguna acción que probar en el servidor.
+- **Datos:** los tests los arman con `DatosPrueba` y `LimpiezaBase`. No usan semillas de migración, y el esquema lo aplica Flyway.
+
+Siguiente: /coverage-check UC-003
+
+Sesión: ses_d990c4724ffen4CdMvDdu51VYU
