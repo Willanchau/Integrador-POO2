@@ -1,0 +1,76 @@
+Comando: /spring-boot-test UC-003
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 17:42:01
+Fin: 2026-12-11 17:44:20  código de salida: 0
+
+I'll start by reading the skill instructions.
+
+[read]  -> completed
+[glob] docs/use_cases/UC-003* -> completed
+[glob] src/test/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> error
+[read]  -> completed
+[read]  -> completed
+[glob] **/adr/*.md -> completed
+[glob] src/main/java/edu/unam/talleres/**/*.java -> completed
+[grep] @interface UseCase -> completed
+[glob] src/main/resources/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] **/*.jte -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] FR-003|NFR-001|NFR-002|C-001|C-002|C-003|C-004 -> completed
+[shell] cat docs/adr/ADR-001.md docs/adr/ADR-002.md docs/adr/ADR-003.md docs/adr/ADR-004.md docs/adr/ADR-005.md -> completed
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] sed -n '1,140p' pom.xml -> completed
+[shell] ./mvnw -q -Dtest=UC003CancelarUnaInscripcionTest test 2>&1 | tail -60 -> completed
+[shell] cat target/surefire-reports/edu.unam.talleres.controlador.UC003CancelarUnaInscripcionTest.txt -> completed
+[read]  -> completed
+[read]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -q -Dtest=UC003CancelarUnaInscripcionTest test 2>&1 | grep -E "Tests run|ERROR|FAIL" | head -20; cat target/surefire-reports/edu.unam.talleres.controlador.UC003CancelarUnaInscripcionTest.txt -> completed
+[shell] ./mvnw test 2>&1 | grep -E "Tests run:|BUILD|ERROR" | tail -20 -> completed
+[read]  -> completed
+Skill ejecutado sobre `UC-003`. Resumen:
+
+## Lectura previa
+- `**Status:** Approved` en `docs/use_cases/UC-003-cancelar-una-inscripcion.md` → se puede probar sin preguntas. No modifiqué esa línea.
+- Contrastado con `docs/requirements.md` (FR-003, NFR-001/002, C-001..C-004), `docs/glossary.md`, `docs/entity_model.md` y las ADR-001..005 (transacción en servicio, reglas en entidad, concurrencia optimista, paquetes por capa).
+
+## Convención seguida
+La del proyecto, ya existente: `@SpringBootTest` + `@AutoConfigureMockMvc` + MockMvc, H2 en memoria con Flyway y `ddl-auto=validate`, `LimpiezaBase` + `DatosPrueba`, y `@UseCase` (ya existía en `src/main/java/edu/unam/talleres/UseCase.java`, no la recreé).
+
+## Cobertura de la especificación
+`src/test/java/edu/unam/talleres/controlador/UC003CancelarUnaInscripcionTest.java` (5 pruebas):
+
+| Flujo / regla | Prueba | Qué verifica |
+|---|---|---|
+| Main Success Scenario (steps 1-4) | `cancelaUnaInscripcionVigente` | el formulario lista la vigente como `taller - nombre - documento`, confirma con redirección y mensaje, la cancelada ya no se ofrece y sigue existiendo |
+| BR-002 (no se borra) | misma prueba | `count == 1`, una `CANCELADA`, cero `VIGENTE` |
+| BR-003 (el lugar vuelve al cupo) | `alCancelarElLugarVuelveAlCupo` | con cupo 1, tras cancelar entra **otra** persona |
+| A1: ya no está vigente | `rechazaUnaInscripcionYaCancelada` | vuelve a `cancelar/formulario` con el mensaje y no persiste cambios |
+| A1 (id inexistente) | `rechazaUnaInscripcionInexistente` | mismo mensaje, sin filas |
+| A2: el bedel abandona | `elFormularioDeCancelacionMuestraLasVigentes` | pantalla con vigentes, sin confirmación ni cambio de estado |
+
+Correcciones de consistencia respecto de lo que había: el test de BR-003 usaba un `scenario = "BR-003: ..."` que no es encabezado de flujo (ahora va al escenario principal, que es donde ocurre la poscondición); y ahora usa un participante distinto para aislar BR-003 de la regla de no duplicados de UC-002. Las reglas siguen viviendo en `Inscripcion.cancelar()` y en `CancelacionService` (anotadas `// UC-003 BR-00X`), no solo en las pruebas.
+
+## Resultado
+- `UC003CancelarUnaInscripcionTest`: **5/5 en verde**.
+- Suite completa `./mvnw test`: **50/50, BUILD SUCCESS** (incluye `ArquitecturaTest`).
+
+No se tocó `**Status:**` ni se corrió auditoría. No se generó prueba de navegador (eso corresponde a `playwright-test`).
+
+Siguiente: /coverage-check UC-003
+
+Sesión: ses_d99289bf2ffeilN9CA343MNu22
