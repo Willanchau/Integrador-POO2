@@ -18,6 +18,12 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
     void daDeAltaUnTallerDesdeLaPantalla() {
         irA("/talleres/nuevo");
 
+        assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
+                .setName("Dar de alta un taller"))).isVisible();
+        assertThat(pagina.getByLabel("Nombre")).isVisible();
+        assertThat(pagina.getByLabel("Fecha")).isVisible();
+        assertThat(pagina.getByLabel("Cupo")).isVisible();
+
         pagina.getByLabel("Nombre").fill("Taller de Java");
         pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
         pagina.getByLabel("Cupo").fill("10");
@@ -25,6 +31,7 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
 
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
         assertTrue(pagina.url().contains("/talleres/nuevo"));
+        assertThat(pagina.getByLabel("Nombre")).hasValue("");
         assertEquals(1, talleres.count());
     }
 
@@ -66,8 +73,13 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
         assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
                 .setName("Dar de alta un taller"))).isVisible();
 
-        irA("/");
+        pagina.getByLabel("Nombre").fill("Taller de Java");
+        pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
+        pagina.getByLabel("Cupo").fill("10");
+        pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Inicio")).click();
 
+        assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
+                .setName("Inscripción a talleres"))).isVisible();
         assertEquals(0, talleres.count());
     }
 }
