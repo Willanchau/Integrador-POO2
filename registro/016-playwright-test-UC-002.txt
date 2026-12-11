@@ -1,0 +1,40 @@
+Comando: /playwright-test UC-002
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:12:15
+Fin: 2026-12-11 18:12:57  código de salida: 0
+
+[read]  -> completed
+[glob] docs/use_cases/UC-002* -> completed
+[glob] src/test/java/**/*.java -> completed
+[glob] src/main/**/*.{java,jte} -> completed
+[glob] docs/**/adr/*.md -> completed
+[shell] cat registro/016-playwright-test-UC-002.txt | head -50; grep -n playwright pom.xml -> completed
+La clase IT ya existe. Hay que reconciliar.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+La clase cubre el flujo principal y A1, A2, A3 y A5. A4 es una condición de concurrencia que el HTML no muestra, y ya la prueba `UC002TallerCambiadoTest`. Voy a ejecutar la prueba.
+
+[shell] mvn -q test -Dtest=UC002InscribirUnParticipanteIT 2>&1 | tail -40 -> completed
+[shell] ls; ./mvnw -q test -Dtest=UC002InscribirUnParticipanteIT 2>&1 | tail -40 -> completed
+[shell] cat target/surefire-reports/*UC002InscribirUnParticipanteIT.txt -> completed
+`UC002InscribirUnParticipanteIT` ya existía y coincide con `docs/use_cases/UC-002-inscribir-un-participante.md`, que está `Approved`. No hubo nada que agregar, cambiar ni borrar. Ejecuté la clase con `./mvnw`, porque `mvn` no está instalado: 6 pruebas, 0 fallos, 0 errores.
+
+| Escenario | Prueba |
+|---|---|
+| Flujo principal (pasos 2 a 5) | `inscribeUnParticipanteDesdeLaPantalla` |
+| A1, documento vacío | `muestraElErrorDeDocumentoVacioSinPerderLosDatos` |
+| A1, nombre vacío | `muestraElErrorDeNombreVacioSinPerderLosDatos` |
+| A2, cupo completo | `avisaCuandoElTallerNoTieneLugar` |
+| A3, documento ya inscripto | `avisaCuandoLaPersonaYaEstaInscripta` |
+| A5, el bedel abandona | `abandonaLaInscripcionSinPersistirNada` |
+
+A4 (el taller cambió durante la confirmación) no tiene prueba de navegador. No se puede provocar desde la pantalla, y ya lo cubre `UC002TallerCambiadoTest`.
+
+No toqué `pom.xml` ni `**Status:**`, y no corrí `uc-coverage`.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d990ceccbffeyFoGtYxF1565XP
