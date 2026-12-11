@@ -15,9 +15,9 @@
 set -u
 
 # Git Bash en Windows convierte en ruta cualquier argumento que empiece con "/"
-# (por ejemplo, el mensaje del commit) y Python escribe con la codificación de
-# la consola. Las dos cosas rompen el registro y el historial.
-export MSYS_NO_PATHCONV=1
+# (por ejemplo, el mensaje del commit); Python, en cambio, necesita la ruta de
+# Windows del archivo temporal y escribir en UTF-8. Cada defecto rompe el
+# registro o el historial.
 export PYTHONIOENCODING=utf-8
 
 MODELO="${MODELO:-opencode/deepseek-v4.1-flash-free}"
@@ -90,7 +90,11 @@ for candidato in python3 python; do
   fi
 done
 if [ -n "$PY" ]; then
-  "$PY" - "$EVENTOS" >> "$BASE.txt" <<'EOF'
+  EVENTOS_PY="$EVENTOS"
+  if command -v cygpath >/dev/null 2>&1; then
+    EVENTOS_PY="$(cygpath -w "$EVENTOS")"
+  fi
+  "$PY" - "$EVENTOS_PY" >> "$BASE.txt" <<'EOF'
 import json, sys
 print()
 for linea in open(sys.argv[1], encoding='utf-8'):
@@ -124,7 +128,7 @@ if [ -n "$(git diff --cached --name-only -- . ':(exclude)registro')" ]; then
 else
   RESUMEN="$DESCRIPCION (sin cambios en el proyecto)"
 fi
-git commit -q -m "$RESUMEN" -m "Modelo: $MODELO
+MSYS_NO_PATHCONV=1 git commit -q -m "$RESUMEN" -m "Modelo: $MODELO
 Sesión: ${SESION:-desconocida}
 Registro: $BASE.txt"
 
