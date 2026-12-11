@@ -5,23 +5,24 @@
 **Use Case ID:** UC-002  
 **Use Case Name:** Inscribir un participante  
 **Primary Actor:** Bedel  
-**Goal:** Inscribir a un participante en un taller para que quede como inscripto vigente  
+**Goal:** Inscribir a un participante en un taller con la inscripción abierta para que quede como inscripto vigente  
 **Trigger:** Un participante pide inscribirse en un taller de extensión  
-**Status:** Approved  
+**Status:** Draft  
 
 **Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
 ## Preconditions
 
-- Existe al menos un taller abierto dado de alta por UC-001.
+- Hay al menos un taller dado de alta por UC-001.
 
 ## Main Success Scenario
 
 1. El bedel solicita inscribir un participante.
-2. El sistema muestra los talleres abiertos.
+2. El sistema muestra los talleres con la inscripción abierta.
 3. El bedel elige el taller e ingresa el nombre y el documento del participante.
 4. El bedel confirma la inscripción.
-5. El sistema deja la inscripción en estado vigente y muestra la confirmación.
+5. El sistema verifica que el taller siga con la inscripción abierta y que se cumplan las reglas de la inscripción.
+6. El sistema deja la inscripción en estado vigente y muestra la confirmación.
 
 ## Alternative Flows
 
@@ -51,7 +52,7 @@
 
 ### A4: El taller cambió durante la confirmación
 
-**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre datos actualizados (step 5)  
+**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre datos actualizados (step 6)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica que el taller cambió y la inscripción no quedó hecha.
@@ -63,6 +64,22 @@
 **Flow:**
 
 1. El sistema descarta los datos ingresados.
+2. Use case ends.
+
+### A6: No hay talleres con la inscripción abierta
+
+**Trigger:** Ningún taller tiene la inscripción abierta cuando el bedel solicita inscribir (step 2)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que no hay talleres con la inscripción abierta.
+2. Use case ends.
+
+### A7: La inscripción al taller está cerrada
+
+**Trigger:** La fecha límite de inscripción del taller elegido ya pasó al confirmar (step 5)  
+**Flow:**
+
+1. El sistema muestra el mensaje «La inscripción al taller está cerrada.»
 2. Use case ends.
 
 ## Postconditions
@@ -94,3 +111,7 @@ La misma persona no queda dos veces vigente en el mismo taller. La persona se re
 ### BR-004: La inscripción nace vigente
 
 Toda inscripción creada queda en estado vigente.
+
+### BR-005: Inscripción abierta
+
+Solo se ofrece y se acepta la inscripción en un taller con la inscripción abierta: desde el alta del taller y hasta su fecha límite de inscripción inclusive.
