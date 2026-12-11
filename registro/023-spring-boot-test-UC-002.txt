@@ -1,0 +1,53 @@
+Comando: /spring-boot-test UC-002
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:25:22
+Fin: 2026-12-11 18:27:51  código de salida: 0
+
+[read]  -> completed
+[glob] docs/**/*UC-002* -> completed
+[glob] src/test/**/*.java -> completed
+[glob] src/main/java/**/*.java -> completed
+[glob] docs/**/adr/*.md -> completed
+Ya existen tests de UC-002. Leo la especificación y los tests existentes.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Ya hay tests para el flujo principal y A1–A5. Antes de dar por bueno el test de A4, reviso ADR-008 y el controlador. Después corro los tests.
+
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw -q test -Dtest='UC002*Test' 2>&1 | tail -40 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Reescribo el test de A4 con la excepción de dominio, que es lo que ve el controlador. Agrego también la prueba real de concurrencia que pide ADR-008, sin mocks.
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[write]  -> completed
+[shell] ./mvnw -q test -Dtest='UC002*Test,ArquitecturaTest' 2>&1 | grep -E "Tests run|ERROR|FAIL" | head -20; echo exit=$? -> completed
+[shell] ./mvnw test -Dtest='UC002*Test,ArquitecturaTest' 2>&1 | grep -E "Tests run:|BUILD" -> completed
+Las pruebas de UC-002 pasan: 17 tests con `BUILD SUCCESS`, ArquitecturaTest incluido. No edité `**Status:**` (está en `Approved`) ni corrí la auditoría.
+
+**Cobertura por flujo**
+- **Flujo principal y BR-001/BR-004:** `UC002InscribirUnParticipanteTest` ya lo cubría.
+- **A1 (datos faltantes o inválidos):** lo cubre `UC002InscribirUnParticipanteTest` con cuatro tests. Son taller ausente, taller inexistente, nombre vacío y documento vacío, este último con los datos conservados.
+- **A2 (cupo completo, BR-002):** lo cubre `UC002InscribirUnParticipanteTest`, incluido el caso de que una inscripción cancelada no ocupa lugar.
+- **A3 (documento ya inscripto, BR-003):** lo cubre `UC002InscribirUnParticipanteTest`, incluido el caso de que una cancelada no bloquea el documento.
+- **A5 (el bedel abandona):** lo cubre `UC002InscribirUnParticipanteTest`.
+- **A4 (el taller cambió durante la confirmación):** lo cubren los dos tests que cambié (ver abajo).
+
+**Qué cambié (A4)**
+- **Por qué falló:** `UC002TallerCambiadoTest` fallaba. Hacía que un mock del servicio lanzara la excepción de Spring, y desde ADR-008 el controlador ya no la captura, porque la traduce un aspecto.
+- **`UC002TallerCambiadoTest`:** ahora el mock lanza `ConflictoConcurrenciaException` y el test verifica el mensaje en la vista.
+- **`UC002ConcurrenciaTest` (nuevo, en `src/test/java/edu/unam/talleres/servicio/`):** lanza 8 inscripciones simultáneas sobre el mismo taller, sin mocks. Verifica que lo que llega al llamador es el éxito o `ConflictoConcurrenciaException`, nunca una excepción de Spring. También verifica que las inscripciones vigentes coinciden con los éxitos.
+
+El test de concurrencia no exige que ocurra un conflicto, porque eso depende de los tiempos de ejecución. Si no hay ninguno en una corrida, el test igual pasa.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d9900ed4dffeB5yAnieinPAkd4
