@@ -1,0 +1,48 @@
+Comando: /spring-boot-test UC-003 — la prueba de concurrencia de UC003ConcurrenciaTest (ADR-009) no detecta la carrera porque los hilos leen todo a la vez. Reescribila determinista, sin mocks: registrá en la prueba un PostLoadEventListener de Hibernate (EventListenerRegistry obtenido de la EntityManagerFactory) que, solo en el hilo marcado con un ThreadLocal, al cargar una Inscripcion avisa con un CountDownLatch y espera otro. La operación B corre en ese hilo y se frena después de leer la inscripción; mientras, la operación A cancela la misma inscripción y confirma; después se libera B. Exigir que exactamente una termine bien y que la otra reciba ConflictoConcurrenciaException con el mensaje de UC-003 A1. Conservá además el escenario de varias cancelaciones simultáneas
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:49:14
+Fin: 2026-12-11 18:51:09  código de salida: 0
+
+[read]  -> completed
+[glob] **/UC003* -> completed
+[glob] docs/**/adr/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/use_cases/UC-003*.md -> completed
+[read]  -> completed
+[grep] Status|A1 -> completed
+[grep] EventListenerRegistry|PostLoad -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2 && grep -n -A3 "<parent>" pom.xml | head; cat src/test/java/edu/unam/talleres/LimpiezaBase.java; ls ~/.m2/repository/org/hibernate/orm/hibernate-core 2>/dev/null -> completed
+Hibernate 7.4 — `EventListenerRegistry`/`PostLoadEventListener` siguen en el mismo lugar. Reescribo la prueba.
+
+[write]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2 && ./mvnw -q test -Dtest=UC003ConcurrenciaTest 2>&1 | tail -40 -> completed
+Pasa. Verifico que detecta la carrera: invierto temporalmente el orden de ADR-009 en el servicio.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2 && cp src/main/java/edu/unam/talleres/servicio/CancelacionService.java /tmp/claude-1000/-home-pitumdn-Proyectos-Integrador-POO2/f31b199b-6992-4021-8e45-4413938d34d1/scratchpad/CS.bak && python3 - <<'E'
+p='src/main/java/edu/unam/talleres/servicio/CancelacionService.java'
+s=open(p).read()
+s=s.replace("        talleres.buscarParaInscribir(tallerId);\n        Inscripcion inscripcion = inscripciones.findById(inscripcionId)\n                .orElseThrow(() -> new InscripcionException(\"La inscripción ya no está vigente.\"));\n",
+"        Inscripcion inscripcion = inscripciones.findById(inscripcionId)\n                .orElseThrow(() -> new InscripcionException(\"La inscripción ya no está vigente.\"));\n        talleres.buscarParaInscribir(tallerId);\n")
+open(p,'w').write(s)
+E
+./mvnw -q test -Dtest=UC003ConcurrenciaTest 2>&1 | grep -E "Tests run|FAIL|debía|Exactamente" | head
+cp /tmp/claude-1000/-home-pitumdn-Proyectos-Integrador-POO2/f31b199b-6992-4021-8e45-4413938d34d1/scratchpad/CS.bak src/main/java/edu/unam/talleres/servicio/CancelacionService.java; git status --short -> completed
+Reescribí `UC003ConcurrenciaTest` y pasa con el servicio actual. Además falla si invierto el orden de ADR-009 en `CancelacionService`. Después restauré el servicio, así que el único cambio en `src/` es la prueba. Solo corrí esa clase, no la suite completa.
+
+**Escenario determinista** (`laCancelacionFrenadaTrasLeerLaInscripcionRecibeElConflicto`):
+- Un `PostLoadEventListener` de Hibernate se registra desde el `EventListenerRegistry` que sale de la `EntityManagerFactory`. Se registra una sola vez por fábrica, porque Hibernate no deja quitar listeners.
+- El listener solo actúa en el hilo marcado con el `ThreadLocal`. Al cargar la primera `Inscripcion` avisa con un `CountDownLatch` y espera a otro.
+- B corre en ese hilo y queda frenada justo después de leer la inscripción. Mientras tanto, A cancela la misma inscripción y confirma. Después se libera B.
+- A termina bien. B recibe `ConflictoConcurrenciaException` con «La inscripción ya no está vigente.» (UC-003 A1). También se verifica que queda una sola inscripción, cancelada.
+
+**Escenario de varias cancelaciones simultáneas:** lo conservé tal cual. Sigue exigiendo que exactamente una termine bien y que el resto reciba una excepción de dominio con el mensaje A1.
+
+**Verificación de que detecta la carrera:** con el orden invertido (leer la inscripción antes de bloquear el taller), el escenario nuevo falla porque B termina bien en vez de recibir el conflicto.
+
+El UC-003 está `Approved` y no toqué esa línea.
+
+Siguiente: /coverage-check UC-003
+
+Sesión: ses_d98eb0f9fffeTuvZQjJCoJor32
