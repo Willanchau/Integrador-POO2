@@ -1,0 +1,51 @@
+Comando: /implement UC-002
+Modelo: claude-agent/sonnet
+Inicio: 2026-12-11 18:07:57
+Fin: 2026-12-11 18:08:43  código de salida: 0
+
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[glob] src/**/* -> completed
+[shell] cat registro/012-implement-UC-002.txt | head -50; ls docs docs/use_cases; git log --stat -3 | head -40 -> completed
+Implementation exists; reconcile. Read spec, requirements, ADRs, code.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; cat docs/use_cases/UC-002*.md docs/entity_model.md docs/glossary.md docs/pantalla.md docs/adr/*.md; grep -nE "FR-00[0-9]|NFR|^\| C-" docs/requirements.md | head -40 -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2/src/main; cat java/edu/unam/talleres/servicio/InscripcionService.java java/edu/unam/talleres/controlador/InscripcionController.java java/edu/unam/talleres/modelo/Inscripcion.java java/edu/unam/talleres/modelo/Taller.java java/edu/unam/talleres/modelo/InscripcionException.java java/edu/unam/talleres/dto/FormularioInscripcion.java jte/inscribir/formulario.jte resources/db/migration/*.sql resources/application.properties; git -C ../.. status --short -> completed
+ADR-007 no está aplicado en el código: `estado` sigue siendo `String`. Es lo que hay que reconciliar.
+
+[grep] VIGENTE|CANCELADA|estado|Estado -> completed
+[read]  -> completed
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2/src/main/java/edu/unam/talleres
+sed -i 's/String estado)/EstadoInscripcion estado)/; s/^import edu.unam.talleres.modelo.Inscripcion;/import edu.unam.talleres.modelo.EstadoInscripcion;\nimport edu.unam.talleres.modelo.Inscripcion;/' repositorio/InscripcionRepository.java
+sed -i 's/Inscripcion\.VIGENTE/EstadoInscripcion.VIGENTE/g; s/^import edu.unam.talleres.modelo.Inscripcion;/import edu.unam.talleres.modelo.EstadoInscripcion;\nimport edu.unam.talleres.modelo.Inscripcion;/' servicio/InscripcionService.java servicio/ConsultaService.java servicio/CancelacionService.java
+grep -n "Inscripcion\b" servicio/ConsultaService.java servicio/CancelacionService.java | head; cd /home/pitumdn/Proyectos/Integrador-POO2 && mvn -q compile 2>&1 | tail -20 -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; grep -c "Inscripcion[ .(>]" src/main/java/edu/unam/talleres/servicio/ConsultaService.java src/main/java/edu/unam/talleres/servicio/InscripcionService.java; ls; (./mvnw -q compile 2>&1 | tail -20) -> completed
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2/src/main/java/edu/unam/talleres/servicio; grep -n "Inscripcion\b" ConsultaService.java InscripcionService.java -> completed
+Quito los imports de `Inscripcion` que quedaron sin uso.
+
+[shell] cd /home/pitumdn/Proyectos/Integrador-POO2; sed -i '/^import edu.unam.talleres.modelo.Inscripcion;/d' src/main/java/edu/unam/talleres/servicio/ConsultaService.java src/main/java/edu/unam/talleres/servicio/InscripcionService.java; ./mvnw -q compile 2>&1 | tail -10; echo rc=$? -> completed
+Reconcilié UC-002 con la ADR-007 (el estado de la inscripción pasa a ser un enum). El código de producción compila con `./mvnw -q compile`. No corrí `test-compile` ni los tests, y `test-compile` va a fallar, como explico abajo.
+
+UC-002 estaba `Approved` y ya estaba implementado, así que no creé archivos duplicados. La única diferencia con la especificación y los ADR era que `Inscripcion.estado` seguía siendo un `String`.
+
+Cambios:
+- **Enum nuevo:** `modelo/EstadoInscripcion.java`, con `VIGENTE` y `CANCELADA`.
+- **Entidad:** `modelo/Inscripcion.java` usa `EstadoInscripcion` con `@Enumerated(EnumType.STRING)` sobre la misma columna. Eliminé las constantes `String` `VIGENTE` y `CANCELADA`. Los comentarios `UC-002 BR-004` y `UC-003 BR-001` quedaron donde estaban.
+- **Repositorio:** `InscripcionRepository` recibe `EstadoInscripcion` en los cuatro métodos que filtran por estado.
+- **Servicios:** `InscripcionService`, `ConsultaService` y `CancelacionService` usan el enum.
+- **Migración:** no agregué ninguna, como indica la ADR-007. Los datos y el `CHECK` de `V002` no cambian.
+
+Los tests siguen usando `Inscripcion.VIGENTE` y `Inscripcion.CANCELADA`, que ya no existen. Esos son `UC002*`, `UC003*` y `UC004*`, con sus versiones `IT`. No los toqué porque este skill no crea tests, y la ADR-007 dice que se regeneran.
+
+No encontré huecos en la especificación, así que no hay preguntas abiertas.
+
+Siguiente: /spring-boot-test UC-002
+
+Sesión: ses_d9910dde3ffejgialQhxbW3Ws0
