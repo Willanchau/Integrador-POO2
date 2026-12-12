@@ -1,0 +1,68 @@
+Comando: /implement UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 17:04:30
+Fin: 2026-12-12 17:09:44  código de salida: 0
+
+[read]  -> completed
+[execute]  -> completed
+[glob] docs/**/*.md -> completed
+[glob] src/main/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] ^\| (FR-005|NFR-001|NFR-002|C-001|C-002|C-003|C-004)  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-Content docs/adr/ADR-003.md, docs/adr/ADR-001.md, docs/adr/ADR-005.md, docs/adr/ADR-006.md, docs/adr/ADR-007.md, docs/adr/ADR-008.md, docs/adr/ADR-009.md, docs/adr/ADR-010.md, docs/adr/ADR-011.md, docs/adr/ADR-002.md, docs/adr/ADR-004.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] jte|spring-boot-starter-web|data-jpa|flyway|aspectj -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] mvn -q -o compile 2>&1 | Select-Object -Last 40 -> completed
+[shell] mvn -o -q compile; if ($LASTEXITCODE -eq 0) { "COMPILE_OK" } else { "COMPILE_FAILED $LASTEXITCODE" } -> completed
+[shell] git status --short; git log --oneline -8 -> completed
+[shell] Get-ChildItem registro | Select-Object Name,Length | Format-Table -AutoSize -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] mvn -o -q test-compile; if ($LASTEXITCODE -eq 0) { "TEST_COMPILE_OK" } else { "TEST_COMPILE_FAILED $LASTEXITCODE" } -> completed
+[grep] UC-005 -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+`/implement UC-005` no requirió cambios de código. La implementación que ya está en `main` (PR #5) coincide con la especificación, así que reconcilié sin duplicar ni tocar archivos.
+
+**Lo que verifiqué contra la especificación**
+
+- **Estado:** UC-005 está `Approved`. Resuelven `FR-005`, `NFR-001`, `NFR-002` y `C-001` a `C-004`.
+- **Paso 2 / A1:** `CierreInscripcionService.abiertos()` filtra con `Taller.inscripcionAbierta(hoy)` —la única regla, como pide ADR-011— y la plantilla muestra «No hay talleres con la inscripción abierta.».
+- **Paso 5 / A2:** `Taller.cerrarInscripcion` rechaza el taller ya cerrado o vencido con el texto literal «La inscripción al taller ya está cerrada.».
+- **A3:** `@TraducirConflicto("El taller cambió y la inscripción no se cerró.")` sobre el método del servicio; el controlador solo captura `InscripcionException`, y `ConflictoConcurrenciaException` es subclase (ADR-008).
+- **BR-001 a BR-004:** las marcas viven donde corresponde. BR-002 y BR-003 en `Taller`; BR-001 y BR-004 en el servicio, porque la obligatoriedad y la conservación de las inscripciones cruzan entrada y otra entidad. Ninguna en controlador ni plantilla.
+- **ADR-001/003/004/005/010/011:** transacción en el servicio, bloqueo con `buscarParaInscribir`, marco `layout/marco.jte` con `activo="cerrar"`, paquetes por capa, `Clock` inyectado, pantalla en `/inscripciones/cerrar` con DTO propio.
+- **Compilación:** `mvn -o -q compile` y `mvn -o -q test-compile` pasan. Las plantillas JTE compilan con el plugin `generate`, así que un `@param` roto fallaría acá.
+
+**Un punto que no me corresponde decidir**
+
+ADR-004 fija una lista cerrada de destinos de la barra lateral y no incluye «Cerrar la inscripción»; ADR-011, posterior, crea la pantalla y `marco.jte` ya tiene la entrada. La pantalla quedaría inalcanzable sin ese botón, pero la tabla de ADR-004 quedó desactualizada. Es para una ADR que la enmiende, no para que yo la cambie por iniciativa propia.
+
+Preguntas abiertas de la especificación: ninguna.
+
+Siguiente: `/spring-boot-test UC-005`
+
+Sesión: ses_d94249168ffemh25b9Lc4t5Nev
