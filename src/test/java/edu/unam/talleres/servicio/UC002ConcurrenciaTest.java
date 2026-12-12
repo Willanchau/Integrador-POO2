@@ -13,6 +13,7 @@ import java.util.concurrent.Future;
 
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.LimpiezaBase;
+import edu.unam.talleres.RelojFijo;
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
 import edu.unam.talleres.modelo.EstadoInscripcion;
@@ -21,6 +22,7 @@ import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
 /**
  * A4 de UC-002 sin mocks: muchas inscripciones simultáneas sobre el mismo
@@ -28,6 +30,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * {@link ConflictoConcurrenciaException}; nunca una excepción de Spring (ADR-008).
  */
 @SpringBootTest
+@Import(RelojFijo.class)
 class UC002ConcurrenciaTest extends LimpiezaBase {
 
     private static final int HILOS = 20;

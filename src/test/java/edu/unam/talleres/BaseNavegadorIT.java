@@ -10,12 +10,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 
 /**
  * Base de las pruebas de navegador. El servidor corre en un puerto aleatorio y
  * cada prueba usa un contexto de navegador nuevo.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojFijo.class)
 public abstract class BaseNavegadorIT extends LimpiezaBase {
 
     protected static Playwright playwright;

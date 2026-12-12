@@ -21,11 +21,13 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
         assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
                 .setName("Dar de alta un taller"))).isVisible();
         assertThat(pagina.getByLabel("Nombre")).isVisible();
-        assertThat(pagina.getByLabel("Fecha")).isVisible();
+        assertThat(pagina.getByLabel("Fecha de inicio")).isVisible();
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).isVisible();
         assertThat(pagina.getByLabel("Cupo")).isVisible();
 
         pagina.getByLabel("Nombre").fill("Taller de Java");
-        pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
+        pagina.getByLabel("Fecha de inicio").fill(DatosPrueba.fechaInicio());
+        pagina.getByLabel("Fecha límite de inscripción").fill(DatosPrueba.fechaLimite());
         pagina.getByLabel("Cupo").fill("10");
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Dar de alta")).click();
 
@@ -41,13 +43,32 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
         irA("/talleres/nuevo");
 
         pagina.getByLabel("Nombre").fill("");
-        pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
+        pagina.getByLabel("Fecha de inicio").fill(DatosPrueba.fechaInicio());
+        pagina.getByLabel("Fecha límite de inscripción").fill(DatosPrueba.fechaLimite());
         pagina.getByLabel("Cupo").fill("10");
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Dar de alta")).click();
 
         assertThat(pagina.getByText("El nombre es obligatorio.")).isVisible();
-        assertThat(pagina.getByLabel("Fecha")).hasValue(DatosPrueba.fechaFutura());
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue(DatosPrueba.fechaInicio());
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue(DatosPrueba.fechaLimite());
         assertThat(pagina.getByLabel("Cupo")).hasValue("10");
+        assertEquals(0, talleres.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-005" })
+    void muestraElErrorDeFechaLimiteInvalida() {
+        irA("/talleres/nuevo");
+
+        pagina.getByLabel("Nombre").fill("Taller de Java");
+        pagina.getByLabel("Fecha de inicio").fill(DatosPrueba.fechaInicio());
+        pagina.getByLabel("Fecha límite de inscripción").fill(DatosPrueba.hoy());
+        pagina.getByLabel("Cupo").fill("10");
+        pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Dar de alta")).click();
+
+        assertThat(pagina.getByText(
+                "La fecha límite de inscripción debe ser posterior a la fecha actual y no posterior a la fecha de inicio."))
+                .isVisible();
         assertEquals(0, talleres.count());
     }
 
@@ -57,7 +78,8 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
         irA("/talleres/nuevo");
 
         pagina.getByLabel("Nombre").fill("Taller de Java");
-        pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
+        pagina.getByLabel("Fecha de inicio").fill(DatosPrueba.fechaInicio());
+        pagina.getByLabel("Fecha límite de inscripción").fill(DatosPrueba.fechaLimite());
         pagina.getByLabel("Cupo").fill("101");
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Dar de alta")).click();
 
@@ -74,7 +96,8 @@ class UC001DarDeAltaUnTallerIT extends BaseNavegadorIT {
                 .setName("Dar de alta un taller"))).isVisible();
 
         pagina.getByLabel("Nombre").fill("Taller de Java");
-        pagina.getByLabel("Fecha").fill(DatosPrueba.fechaFutura());
+        pagina.getByLabel("Fecha de inicio").fill(DatosPrueba.fechaInicio());
+        pagina.getByLabel("Fecha límite de inscripción").fill(DatosPrueba.fechaLimite());
         pagina.getByLabel("Cupo").fill("10");
         pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Inicio")).click();
 

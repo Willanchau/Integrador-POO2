@@ -1,8 +1,10 @@
 package edu.unam.talleres.modelo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 
@@ -10,50 +12,91 @@ import org.junit.jupiter.api.Test;
 
 class TallerTest {
 
-    private static final LocalDate MANANA = LocalDate.now().plusDays(1);
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 11);
+
+    private static final LocalDate LIMITE = HOY.plusDays(10);
+
+    private static final LocalDate INICIO = HOY.plusDays(30);
+
+    private Taller taller(String nombre, LocalDate inicio, LocalDate limite, int cupo) {
+        return new Taller(nombre, inicio, limite, cupo, HOY);
+    }
 
     @Test
     void noSePuedeCrearSinNombre() {
-        assertThrows(TallerException.class, () -> new Taller(null, MANANA, 10));
-        assertThrows(TallerException.class, () -> new Taller("   ", MANANA, 10));
+        assertThrows(TallerException.class, () -> taller(null, INICIO, LIMITE, 10));
+        assertThrows(TallerException.class, () -> taller("   ", INICIO, LIMITE, 10));
     }
 
     @Test
-    void noSePuedeCrearSinFecha() {
-        assertThrows(TallerException.class, () -> new Taller("Taller", null, 10));
+    void noSePuedeCrearSinFechaDeInicio() {
+        assertThrows(TallerException.class, () -> taller("Taller", null, LIMITE, 10));
     }
 
     @Test
-    void laFechaDebeSerPosteriorALaFechaActual() {
-        assertThrows(TallerException.class, () -> new Taller("Taller", LocalDate.now(), 10));
-        assertThrows(TallerException.class, () -> new Taller("Taller", LocalDate.now().minusDays(1), 10));
+    void noSePuedeCrearSinFechaLimite() {
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, null, 10));
     }
 
     @Test
-    void aceptaUnaFechaFutura() {
-        Taller taller = new Taller("Taller", MANANA, 10);
+    void elNombreAdmiteHastaCienCaracteres() {
+        assertEquals(100, taller("a".repeat(100), INICIO, LIMITE, 10).getNombre().length());
+        assertThrows(TallerException.class, () -> taller("a".repeat(101), INICIO, LIMITE, 10));
+    }
+
+    @Test
+    void laFechaDeInicioDebeSerPosteriorAlAlta() {
+        assertThrows(TallerException.class, () -> taller("Taller", HOY, LIMITE, 10));
+        assertThrows(TallerException.class, () -> taller("Taller", HOY.minusDays(1), LIMITE, 10));
+    }
+
+    @Test
+    void laFechaLimiteDebeSerPosteriorAlAlta() {
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, HOY, 10));
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, HOY.minusDays(1), 10));
+    }
+
+    @Test
+    void laFechaLimiteNoPuedeSerPosteriorALaDeInicio() {
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, INICIO.plusDays(1), 10));
+    }
+
+    @Test
+    void aceptaLaFechaLimiteIgualALaDeInicio() {
+        Taller taller = taller("Taller", INICIO, INICIO, 10);
+
         assertEquals("Taller", taller.getNombre());
     }
 
     @Test
     void elCupoDebeEstarEntreUnoYCien() {
-        assertThrows(TallerException.class, () -> new Taller("Taller", MANANA, 0));
-        assertThrows(TallerException.class, () -> new Taller("Taller", MANANA, -1));
-        assertThrows(TallerException.class, () -> new Taller("Taller", MANANA, 101));
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, LIMITE, 0));
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, LIMITE, -1));
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, LIMITE, 101));
 
-        assertEquals("Taller", new Taller("Taller", MANANA, 1).getNombre());
-        assertEquals("Taller", new Taller("Taller", MANANA, 100).getNombre());
+        assertEquals("Taller", taller("Taller", INICIO, LIMITE, 1).getNombre());
+        assertEquals("Taller", taller("Taller", INICIO, LIMITE, 100).getNombre());
     }
 
     @Test
     void elNombreSeGuardaSinEspaciosExtremos() {
-        Taller taller = new Taller("  Taller de Java  ", MANANA, 10);
+        Taller taller = taller("  Taller de Java  ", INICIO, LIMITE, 10);
+
         assertEquals("Taller de Java", taller.getNombre());
     }
 
     @Test
+    void laInscripcionEstaAbiertaHastaLaFechaLimiteInclusive() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+
+        assertTrue(taller.inscripcionAbierta(HOY));
+        assertTrue(taller.inscripcionAbierta(LIMITE));
+        assertFalse(taller.inscripcionAbierta(LIMITE.plusDays(1)));
+    }
+
+    @Test
     void inscribirDevuelveUnaInscripcionDelTaller() {
-        Taller taller = new Taller("Taller", MANANA, 2);
+        Taller taller = taller("Taller", INICIO, LIMITE, 2);
 
         Inscripcion inscripcion = taller.inscribir("Ana", "12345678", 0, false);
 
@@ -64,7 +107,7 @@ class TallerTest {
 
     @Test
     void noSeInscribeSiElCupoEstaCompleto() {
-        Taller taller = new Taller("Taller", MANANA, 1);
+        Taller taller = taller("Taller", INICIO, LIMITE, 1);
 
         assertThrows(InscripcionException.class,
                 () -> taller.inscribir("Ana", "12345678", 1, false));
@@ -72,7 +115,7 @@ class TallerTest {
 
     @Test
     void seInscribeEnElUltimoLugarDisponible() {
-        Taller taller = new Taller("Taller", MANANA, 2);
+        Taller taller = taller("Taller", INICIO, LIMITE, 2);
 
         Inscripcion inscripcion = taller.inscribir("Ana", "12345678", 1, false);
 
@@ -81,7 +124,7 @@ class TallerTest {
 
     @Test
     void noSeInscribeSiLaPersonaYaEstaVigente() {
-        Taller taller = new Taller("Taller", MANANA, 10);
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
 
         assertThrows(InscripcionException.class,
                 () -> taller.inscribir("Ana", "12345678", 0, true));

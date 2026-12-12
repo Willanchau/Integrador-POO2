@@ -11,10 +11,14 @@ import org.junit.jupiter.api.Test;
 
 class InscripcionTest {
 
-    private static final LocalDate MANANA = LocalDate.now().plusDays(1);
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 11);
+
+    private static final LocalDate LIMITE = HOY.plusDays(10);
+
+    private static final LocalDate INICIO = HOY.plusDays(30);
 
     private Taller taller() {
-        return new Taller("Taller", MANANA, 10);
+        return new Taller("Taller", INICIO, LIMITE, 10, HOY);
     }
 
     @Test

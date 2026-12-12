@@ -15,6 +15,7 @@ import java.util.List;
 
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.LimpiezaBase;
+import edu.unam.talleres.RelojFijo;
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
@@ -23,10 +24,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(RelojFijo.class)
 class UC002InscribirUnParticipanteTest extends LimpiezaBase {
 
     @Autowired
@@ -220,6 +223,52 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
                 .andExpect(content().string(containsString(
                         "id=\"documento\" name=\"documento\" type=\"text\" value=\"\"")))
                 .andExpect(content().string(not(containsString("selected"))));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: No hay talleres con la inscripción abierta",
+            businessRules = { "BR-005" })
+    void soloOfreceLosTalleresConLaInscripcionAbierta() throws Exception {
+        talleres.save(DatosPrueba.taller("Taller abierto", 2));
+        talleres.save(DatosPrueba.tallerCerrado("Taller cerrado", 2));
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Taller abierto")))
+                .andExpect(content().string(not(containsString("Taller cerrado"))))
+                .andExpect(content().string(not(containsString("No hay talleres con la inscripción abierta."))));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: No hay talleres con la inscripción abierta",
+            businessRules = { "BR-005" })
+    void avisaCuandoNingunTallerTieneLaInscripcionAbierta() throws Exception {
+        talleres.save(DatosPrueba.tallerCerrado("Taller cerrado", 2));
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("No hay talleres con la inscripción abierta.")))
+                .andExpect(content().string(not(containsString("Taller cerrado"))));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A7: La inscripción al taller está cerrada",
+            businessRules = { "BR-005" })
+    void rechazaLaInscripcionEnUnTallerCerrado() throws Exception {
+        Taller cerrado = talleres.save(DatosPrueba.tallerCerrado("Taller cerrado", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", cerrado.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("La inscripción al taller está cerrada.")));
 
         assertEquals(0, inscripciones.count());
     }

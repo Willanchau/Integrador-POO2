@@ -10,6 +10,9 @@
         @if(formulario.error() != null)
         <p class="alert alert-danger">${formulario.error()}</p>
         @endif
+        @if(formulario.talleres().isEmpty())
+        <p class="alert alert-warning">No hay talleres con la inscripción abierta.</p>
+        @endif
 
         <form method="post" action="/inscripciones">
             <div class="mb-3">
