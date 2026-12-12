@@ -19,6 +19,7 @@ import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.LimpiezaBase;
 import edu.unam.talleres.RelojFijo;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -135,6 +136,37 @@ class UC005CerrarInscripcionTest extends LimpiezaBase {
 
         assertTrue(talleres.findById(taller.getId()).orElseThrow().inscripcionAbierta(DatosPrueba.HOY));
         assertEquals(1, talleres.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-005", businessRules = { "BR-004" })
+    void elCierreConservaLasInscripcionesVigentesDelTaller() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "11111111"));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Luis", "22222222"));
+        inscripciones.save(DatosPrueba.inscripcionCancelada(taller, "Pedro", "33333333"));
+
+        mockMvc.perform(post("/inscripciones/cerrar")
+                        .param("tallerId", taller.getId().toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("mensaje", "Inscripción cerrada."));
+
+        // BR-004: el cierre no cancela las inscripciones vigentes: se conservan
+        // como constancia y siguen contando para el cupo.
+        assertEquals(3, inscripciones.count());
+        assertEquals(2, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
+        assertFalse(talleres.findById(taller.getId()).orElseThrow().inscripcionAbierta(DatosPrueba.HOY));
+
+        // La consulta del taller (UC-004 BR-001) sigue mostrando las vigentes.
+        mockMvc.perform(get("/talleres").param("tallerId", taller.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Inscriptos de Taller de Java")))
+                .andExpect(content().string(containsString("Ana")))
+                .andExpect(content().string(containsString("11111111")))
+                .andExpect(content().string(containsString("Luis")))
+                .andExpect(content().string(containsString("22222222")))
+                .andExpect(content().string(not(containsString("Pedro"))));
     }
 
     @Test
