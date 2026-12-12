@@ -51,6 +51,13 @@ public class Inscripcion {
         this.taller = taller;
         this.nombre = nombre.strip();
         this.documento = documento.strip();
+        // UC-002 BR-006: el nombre admite hasta cien caracteres y el documento hasta nueve.
+        if (this.nombre.length() > 100) {
+            throw new InscripcionException("El nombre del participante admite hasta cien caracteres.");
+        }
+        if (this.documento.length() > 9) {
+            throw new InscripcionException("El documento del participante admite hasta nueve caracteres.");
+        }
         // UC-002 BR-004: la inscripción nace vigente.
         this.estado = EstadoInscripcion.VIGENTE;
     }
