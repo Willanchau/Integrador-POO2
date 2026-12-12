@@ -1,0 +1,73 @@
+Comando: /spring-boot-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 18:58:09
+Fin: 2026-12-12 19:00:46  código de salida: 0
+
+I'll read the skill file and the relevant docs first.
+
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[shell] find . -path ./target -prune -o -type f -name "*.java" -print | head -60; echo "---"; ls; echo "---"; find . -path ./target -prune -o -type d -name test -print -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] grep -l -i "test\|prueba" docs/adr/*.md; echo "=== titles ==="; grep -H "^# \|^\*\*Status" docs/adr/*.md -> completed
+[shell] sed -n '1,80p' docs/requirements.md -> completed
+[read]  -> completed
+[shell] grep -n "Taller\|cupo\|fecha" docs/entity_model.md | head -40; echo "=== glossary ==="; grep -n -i "taller\|cupo\|inscripción\|bedel" docs/glossary.md | head -40 -> completed
+[shell] grep -rn "UseCase" src/test/java --include=*.java | grep -v "UC001" | head -20; echo "=== IT ==="; sed -n '1,60p' src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerIT.java -> completed
+[shell] ls aiup-jte-jpa; echo ---; sed -n '1,60p' ejecutar.md -> completed
+[shell] grep -rn "rechazaElNombreDeMasDeCien\|BR-004\|BR-001" src/test/java/edu/unam/talleres/modelo/TallerTest.java | head; echo ===; sed -n '1,60p' src/test/java/edu/unam/talleres/modelo/TallerTest.java -> completed
+[shell] git status --short | head -20; echo "=== log ==="; git log --oneline -8 -> completed
+[shell] wc -l "registro/041-spring-boot-test-UC-001.txt"; tail -40 "registro/041-spring-boot-test-UC-001.txt" -> completed
+[read]  -> completed
+[shell] find src/main/jte -name "*alta*"; echo ===; cat src/main/jte/alta/formulario.jte 2>/dev/null || true -> completed
+[shell] ./mvnw -q -o test -Dtest=UC001DarDeAltaUnTallerTest 2>&1 | tail -25 -> completed
+[shell] cat target/surefire-reports/edu.unam.talleres.controlador.UC001DarDeAltaUnTallerTest.txt -> completed
+Baseline: 12 tests green. Now I'll align the suite with every rule and boundary of UC-001 (fixing mislabeled `BR-*` annotations and adding missing coverage).
+
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -q -o test -Dtest=UC001DarDeAltaUnTallerTest 2>&1 | grep -E "ERROR|FAIL|Tests run|BUILD" | head -30; echo "=== report ==="; cat target/surefire-reports/edu.unam.talleres.controlador.UC001DarDeAltaUnTallerTest.txt 2>/dev/null -> completed
+[shell] grep -rn "ddl-auto" src/main/resources src/test/resources 2>/dev/null; echo ===; ./mvnw -q -o test 2>&1 | grep -E "ERROR|FAIL|BUILD" | head -20; ls target/surefire-reports/*.txt | wc -l; grep -h "Tests run" target/surefire-reports/*.txt -> completed
+[shell] git status --short; echo ===; git diff --stat -> completed
+## Skill `spring-boot-test` — UC-001 ejecutado
+
+**Estado leído:** `**Status:** Approved` (no lo modifiqué). Requisitos: FR-001, NFR-001, NFR-002, C-001…C-004.
+
+### Convención encontrada
+El proyecto ya tenía convención propia, así que la seguí en lugar de improvisar: `@SpringBootTest` + `@AutoConfigureMockMvc` + MockMvc contra `TallerController`, `LimpiezaBase` para limpiar la base antes de cada prueba, `RelojFijo` (ADR-010) para fijar `HOY`, datos armados en el test y Flyway aplicando el esquema (`ddl-auto=validate`, sin `create`).
+
+### Archivo trabajado
+`src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerTest.java` → **17 pruebas** (antes 12).
+
+**Flujo principal** (`daDeAltaUnTallerValido`, BR-001/002/003): formulario con los cuatro campos, alta, mensaje «Taller dado de alta.», redirección, persistencia de nombre/fechas/cupo y —lo que faltaba— verificación de que **nace abierto** (`inscripcion_cerrada = false`) y de que el formulario vuelve vacío.
+
+**A1: Datos faltantes o inválidos** — una prueba por regla y por borde:
+- BR-001: nombre, fecha de inicio, fecha límite y cupo vacíos, verificando mensaje en español **sin perder los datos** (NFR-002).
+- BR-004: 101 caracteres rechazados (con el valor conservado) y **100 caracteres aceptados** (borde faltante).
+- BR-005: formato inválido en ambas fechas, inicio hoy y ayer, límite hoy y ayer, límite posterior al inicio, y **límite igual al inicio aceptado** (borde faltante).
+- BR-002: `0`, `101`, `abc` rechazados, y **cupo `1` y `100` aceptados** (borde faltante).
+
+**A2: El bedel abandona el alta** — formulario vacío sin persistencia, más una prueba nueva: tras un intento con error, al volver al formulario los datos ingresados se descartan y no queda ningún taller.
+
+### Correcciones de trazabilidad
+Anotaciones `@UseCase` mal atribuidas: nombre de más de 100 caracteres estaba en BR-001 (es **BR-004**), cupo vacío estaba en BR-002 (es **BR-001**), y formato inválido de fecha estaba en BR-001 (es **BR-005**).
+
+### Verificación
+- Suite completa en verde: **82 pruebas, 0 fallos** (UC-001: 17/17).
+- No toqué `docs/`, no edité `**Status:**`, no generé pruebas Playwright/Angular ni corrí auditorías.
+- Las reglas siguen viviendo en `Taller` (entidad) y no solo en el test.
+
+Siguiente: `/coverage-check UC-001`
+
+Sesión: ses_d93bc8d5affel3Tk90VJKAU5ff

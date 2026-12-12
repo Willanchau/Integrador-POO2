@@ -1,0 +1,66 @@
+Comando: /playwright-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 19:00:50
+Fin: 2026-12-12 19:04:25  código de salida: 0
+
+I'll start by reading the skill file.
+
+[read]  -> completed
+[read]  -> error
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[execute]  -> completed
+[glob] src/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] grep -n "" docs/adr/ADR-010.md | head -60 -> completed
+[shell] grep -rln "Playwright\|playwright\|navegador" docs/adr/ docs/*.md | head -20; echo "---"; grep -rn "IT\b\|IT " docs/adr/*.md | head -20 -> completed
+[shell] grep -n "playwright" -i pom.xml; echo "--- git status"; git status --short; echo "--- log"; git log --oneline -8 -> completed
+[shell] ls registro | tail -20; echo "---"; cat registro/042-playwright-test-UC-001.txt -> completed
+[shell] ls .opencode/commands 2>/dev/null; echo "---"; cat registro/036-playwright-test-UC-005.txt; echo "--- export"; cat registro/036-playwright-test-UC-005.export.json | head -30 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] head -5 docs/adr/ADR-011.md docs/adr/ADR-009.md docs/adr/ADR-008.md docs/adr/ADR-007.md docs/adr/ADR-006.md docs/adr/ADR-005.md docs/adr/ADR-004.md docs/adr/ADR-003.md docs/adr/ADR-002.md docs/adr/ADR-001.md -> completed
+[shell] java -version 2>&1 | head -2; mvn -v 2>&1 | head -2; ls ~/.cache/ms-playwright 2>/dev/null -> completed
+[shell] mvn -B test-compile failsafe:integration-test failsafe:verify -Dit.test=UC001DarDeAltaUnTallerIT 2>&1 | tail -40 -> completed
+Baseline passes (5 tests). Now reconciling the existing class against the spec: the success postconditions (persisted data + taller born open, BR-003) and A2's "descarta los datos ingresados" are not asserted yet.
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[shell] mvn -B test-compile failsafe:integration-test failsafe:verify -Dit.test=UC001DarDeAltaUnTallerIT 2>&1 | grep -E "Tests run|BUILD|ERROR|FAIL" | tail -20 -> completed
+[shell] mvn -B verify 2>&1 | grep -E "Tests run:|BUILD|ERROR\]|FAILURE" | tail -40 -> completed
+[shell] git status --short; echo "---"; git diff --stat -> completed
+Leí el skill y ejecuté el flujo completo para **UC-001**.
+
+**Compuerta de estado:** `UC-001` figura `**Status:** Approved` → se puede probar. No edité `**Status:**`.
+
+**Qué encontré:** `UC001DarDeAltaUnTallerIT` ya existía (flujo principal, A1 con tres casos representativos y A2) y pasaba con 5 tests. Al reconciliar contra la especificación aparecieron dos huecos reales:
+
+1. La postcondición de éxito no se afirmaba: el flujo principal solo contaba filas. Ahora verifica nombre, fecha de inicio, fecha límite, cupo y que el taller **nace abierto** (`inscripcionAbierta(HOY)`, BR-003). Usé `JdbcTemplate` para las columnas sin getter, igual que `UC001DarDeAltaUnTallerTest`.
+2. A2 se quedaba en "no persiste nada"; faltaba comprobar que, al volver al alta, **los datos ingresados se descartaron** (formulario vacío).
+
+También agregué los comentarios de steps 1–6 al flujo principal, siguiendo el estilo de `UC002InscribirUnParticipanteIT` y `UC005CerrarInscripcionIT`.
+
+**Qué no cambié:** los mensajes de cada regla no se reejecutan en el recorrido (eso vive en `spring-boot-test`); A1 sigue cubierto con un dato faltante, una fecha inválida y un cupo inválido, que es lo que se ve en el HTML. No toqué `pom.xml`, `docs/` ni creé clases nuevas.
+
+**Verificación:** `mvn verify` completo en verde — 82 unitarias + 22 IT, `BUILD SUCCESS`, incluida `UC001DarDeAltaUnTallerIT` con sus 5 tests. Chromium ya estaba disponible.
+
+Siguiente: /coverage-check UC-001
+
+Sesión: ses_d93ba1653ffeyI3hHAkvbc8rsA

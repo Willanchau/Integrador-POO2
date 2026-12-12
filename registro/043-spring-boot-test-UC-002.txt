@@ -1,0 +1,77 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 19:04:27
+Fin: 2026-12-12 19:07:35  código de salida: 0
+
+I'll load the skill and its instructions first.
+
+[skill]  -> completed
+[glob] docs/use_cases/UC-002*.md -> completed
+[glob] src/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && git status --short && git log --oneline -5 -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && ls && cat pom.xml | head -80 -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && ls registro | tail -20 && cat registro/043-spring-boot-test-UC-002.txt -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && ./mvnw -q -o test -Dtest='UC002*' 2>&1 | tail -40 -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && grep -h "tests=" target/surefire-reports/*.xml 2>/dev/null | sed 's/ timestamp.*//' ; ls target/surefire-reports/*.txt | head -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[read]  -> completed
+Spec is **Approved**, so I proceed. The canonical class exists; I'll reconcile it against the spec's flows and business rules (A7's second trigger, BR-005 inclusive boundary, BR-002 boundary, BR-003 across workshops, and the rendered confirmation).
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> error
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && ./mvnw -o test -Dtest='UC002InscribirUnParticipanteTest' 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD" | head -30 -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && ./mvnw -o test 2>&1 | grep -E "Tests run|ERROR|FAILURE|BUILD" | tail -25 -> completed
+[read]  -> completed
+[grep] plugin|checkstyle|format|failsafe -> completed
+[shell] cd "/home/wily/Documentos/POO 2/integrador/Integrador-POO2" && git diff --stat && grep -n "@UseCase" src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteTest.java -> completed
+Skill `spring-boot-test` ejecutado sobre **UC-002 (Inscribir un participante)**.
+
+**Estado de la especificación:** `**Status:** Approved` → se puede probar sin cambios en esa línea.
+
+**Convención seguida:** `@SpringBootTest` + `@AutoConfigureMockMvc`, H2 en memoria con Flyway, `LimpiezaBase`, reloj fijo (`RelojFijo`, ADR-010) y anotación `@UseCase` en cada método. La clase canónica ya existía: `src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteTest.java`; la reconcilié contra la especificación en vez de reescribirla.
+
+**Cobertura por flujo (18 métodos):**
+
+| Flujo | Prueba |
+|---|---|
+| Principal (pasos 2–6) | formulario, alta, redirección, confirmación renderizada, nace vigente |
+| A1 Datos faltantes o inválidos | 5 casos: conserva datos, sin taller, taller inexistente, nombre vacío, documento vacío |
+| A2 Cupo completo | rechazo con cupo lleno, cancelada no ocupa lugar, **inscribe en el último lugar** |
+| A3 Documento ya inscripto | duplicado vigente rechazado, cancelada no bloquea, **mismo documento en otro taller permitido** |
+| A4 Taller cambió | `UC002TallerCambiadoTest` (traducción real en `UC002ConcurrenciaTest`) |
+| A5 Abandona | formulario vacío y sin persistencia |
+| A6 No hay talleres abiertos | mensaje de aviso y oferta solo de abiertos (vencido y cerrado por el bedel incluidos) |
+| A7 Inscripción cerrada | fecha límite vencida y **cerrada por el bedel antes** |
+
+**Agregados en esta corrida:**
+- Confirmación del paso 6 verificada en la vista, no solo por flash.
+- Límite de cupo exacto (`<!-- -->vigentes == cupo - 1` inscribe).
+- BR-003 dentro del mismo taller, sin bloquear otros talleres.
+- Rango de A6 ampliado al taller cerrado por UC-005.
+- A7 con el segundo disparador (cierre manual del bedel).
+- BR-005: aceptación el día de la fecha límite, inclusive.
+
+**Verificación:** `./mvnw -o test` → 86 pruebas, 0 fallos, `BUILD SUCCESS` (Flyway aplica el esquema, sin `ddl-auto=create`). No se modificaron datos de prueba globales ni la línea `Status`.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d93b6c7eeffe2hqC0o1ruoXkd5
