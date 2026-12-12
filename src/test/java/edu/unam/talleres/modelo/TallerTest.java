@@ -104,6 +104,33 @@ class TallerTest {
     }
 
     @Test
+    void cerrarLaInscripcionLaCierraAntesDeLaFechaLimite() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+
+        assertTrue(taller.inscripcionAbierta(HOY));
+        taller.cerrarInscripcion(HOY);
+
+        assertFalse(taller.inscripcionAbierta(HOY));
+        assertFalse(taller.inscripcionAbierta(HOY.minusDays(1)));
+        assertFalse(taller.inscripcionAbierta(LIMITE));
+    }
+
+    @Test
+    void noSePuedeCerrarDosVecesLaInscripcion() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+        taller.cerrarInscripcion(HOY);
+
+        assertThrows(InscripcionException.class, () -> taller.cerrarInscripcion(HOY));
+    }
+
+    @Test
+    void noSePuedeCerrarLaInscripcionConLaFechaLimiteVencida() {
+        Taller taller = new Taller("Taller", INICIO, HOY.minusDays(1), 10, HOY.minusDays(30));
+
+        assertThrows(InscripcionException.class, () -> taller.cerrarInscripcion(HOY));
+    }
+
+    @Test
     void inscribirDevuelveUnaInscripcionDelTaller() {
         Taller taller = taller("Taller", INICIO, LIMITE, 2);
 

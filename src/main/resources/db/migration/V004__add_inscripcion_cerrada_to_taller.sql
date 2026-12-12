@@ -1,0 +1,1 @@
+ALTER TABLE taller ADD COLUMN inscripcion_cerrada BOOLEAN DEFAULT FALSE NOT NULL;

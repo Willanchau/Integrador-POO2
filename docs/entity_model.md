@@ -9,7 +9,7 @@ erDiagram
 
 ### TALLER
 
-Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo, que nace abierta y recibe inscripciones hasta la fecha límite inclusive.
+Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo, que nace abierta, recibe inscripciones hasta la fecha límite inclusive y puede cerrarse antes por decisión del bedel.
 
 | Attribute | Description | Data Type | Length/Precision | Validation Rules |
 |-----------|-------------|-----------|------------------|------------------|
@@ -18,9 +18,10 @@ Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripci�
 | fecha | Fecha de inicio del taller | Date | - | Not Null |
 | fecha_limite | Último día en que el taller acepta inscripciones, inclusive | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
+| inscripcion_cerrada | Indica si el bedel cerró la inscripción antes de la fecha límite | Boolean | - | Not Null, Default: false |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
 
-**Constraints:** La fecha de alta del taller debe ser anterior a la fecha límite de inscripción, y la fecha límite no puede ser posterior a la fecha de inicio.
+**Constraints:** La fecha de alta del taller debe ser anterior a la fecha límite de inscripción, y la fecha límite no puede ser posterior a la fecha de inicio. Un taller con `inscripcion_cerrada` en verdadero no acepta inscripciones aunque no haya vencido la fecha límite. El cierre no se revierte y no modifica las inscripciones existentes.
 
 ### INSCRIPCION
 
