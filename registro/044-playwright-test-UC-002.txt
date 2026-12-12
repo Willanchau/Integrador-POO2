@@ -1,0 +1,74 @@
+Comando: /playwright-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 19:07:37
+Fin: 2026-12-12 19:11:29  código de salida: 0
+
+I'll start by reading the skill file.
+
+[read]  -> completed
+[glob] **/UC00*IT.java -> completed
+[shell] ls docs/use_cases/ docs/test_cases/ 2>/dev/null; ls src/test/java/edu/unam/talleres 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/**/*.md -> completed
+[shell] find src/main -type f | sort; echo; cat src/test/java/edu/unam/talleres/BaseNavegadorIT.java src/test/java/edu/unam/talleres/DatosPrueba.java src/test/java/edu/unam/talleres/UseCase.java 2>/dev/null -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cat src/main/java/edu/unam/talleres/servicio/TraducirConflictoAspect.java src/main/java/edu/unam/talleres/servicio/TraducirConflicto.java src/main/java/edu/unam/talleres/modelo/ConflictoConcurrenciaException.java src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[shell] cat src/main/java/edu/unam/talleres/modelo/Taller.java; cat src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java -> completed
+[read]  -> completed
+[shell] ls -R src/test/java/edu/unam/talleres | head -60; grep -rn "Conflicto\|A4\|A7\|cerrada" src/test/java | head -40 -> completed
+[shell] cat src/test/java/edu/unam/talleres/controlador/UC002TallerCambiadoTest.java; echo ====; cat src/test/java/edu/unam/talleres/LimpiezaBase.java; echo ====; sed -n 1,60p src/test/java/edu/unam/talleres/servicio/UC002ConcurrenciaTest.java -> completed
+[shell] grep -n "Playwright\|playwright\|IT\b\|prueba" README.md | head -40; ls; ls .opencode/skills/playwright-test/ -> completed
+[shell] grep -n -A4 -B2 "playwright\|surefire\|failsafe" pom.xml -> completed
+[shell] git status --short; git log --oneline -5; sed -n 30,130p README.md -> completed
+[shell] ls registro/ | tail -15; cat registro/044-playwright-test-UC-002.txt; git ls-files src/test/java/edu/unam/talleres/controlador/ | sort; git log --oneline -- src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteIT.java -> completed
+[shell] cat registro/042-playwright-test-UC-001.txt; echo =====; cat registro/043-spring-boot-test-UC-002.txt; echo =====; cat registro/042-playwright-test-UC-001.export.json | head -40 -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] ./mvnw -o -B test-compile failsafe:integration-test failsafe:verify -Dit.test=UC002InscribirUnParticipanteIT 2>&1 | tail -30 -> completed
+[read]  -> completed
+Now I'll reconcile the existing test class against the spec: proper step comments for the 6-step main flow, the missing A7 flow, the A5 discarded-data postcondition, and clearer success postconditions.
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -o -B test-compile failsafe:integration-test failsafe:verify -Dit.test=UC002InscribirUnParticipanteIT 2>&1 | grep -E "Tests run|BUILD|ERROR|FAIL|A7|AssertionFailed" | tail -25 -> completed
+[shell] ./mvnw -o -B verify 2>&1 | grep -E "Tests run:|BUILD|ERROR\]|FAILURE" | tail -40 -> completed
+[read]  -> completed
+[shell] git status --short; git diff --stat -> completed
+Skill `playwright-test` ejecutado sobre **UC-002 (Inscribir un participante)**.
+
+**Compuerta de estado:** `UC-002` figura `**Status:** Approved` → se puede probar. No edité `**Status:**`.
+
+**Clase canónica:** `src/test/java/edu/unam/talleres/controlador/UC002InscribirUnParticipanteIT.java` ya existía (7 tests, en verde). La reconcilié contra la especificación en lugar de reescribirla; no creé clases nuevas ni toqué vistas, servicios, `pom.xml` ni `docs/`.
+
+**Cobertura por flujo (8 tests):**
+
+| Flujo | Prueba |
+|---|---|
+| Principal (pasos 1–6) | formulario, oferta **solo** de talleres abiertos, alta, confirmación y postcondición de vigencia |
+| A1 Datos faltantes o inválidos | nombre vacío y documento vacío, conservando los datos ingresados |
+| A2 Cupo completo | rechazo sin persistir ni alterar las vigentes |
+| A3 Documento ya inscripto | rechazo sin duplicar |
+| A5 Abandona | sin inscripción y, al volver, **los datos se descartaron** |
+| A6 No hay talleres abiertos | mensaje de aviso y ningún taller ofrecido |
+| A7 Inscripción cerrada | **nuevo**: se cierra (UC-005) después de mostrar el formulario y confirma → «La inscripción al taller está cerrada.» sin persistir |
+
+**Agregados en esta corrida:**
+- Comentarios `// Step 1..6` alineados con los seis pasos reales del escenario (antes estaban corridos y el paso 5 mezclaba validación y confirmación).
+- Step 2 ahora verifica que un taller con la fecha límite vencida no se ofrece.
+- Postcondición de éxito: el taller sigue abierto con un lugar menos (una vigente sobre cupo 2).
+- A5 completa la postcondición de descarte de datos.
+- A7, que faltaba por completo en el recorrido.
+
+**A4 (taller cambió durante la confirmación):** no se agregó al recorrido de navegador. El conflicto de bloqueo optimista exige que otra transacción modifique el taller *entre* la lectura y el commit del mismo request; por la pantalla eso no es reproducible de forma determinista (sería una prueba inestable). A4 ya está cubierto en `spring-boot-test`: `UC002TallerCambiadoTest` (render del mensaje) y `UC002ConcurrenciaTest` (conflicto real con hilos).
+
+**Verificación:** `./mvnw -o verify` completo en verde — 86 pruebas unitarias/MockMvc + 23 de navegador, `BUILD SUCCESS`; `UC002InscribirUnParticipanteIT` con sus 8 tests. Chromium ya estaba disponible; sin `page.waitForTimeout`.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d93b3e0aaffeHuCbAIX0SQmxqB
