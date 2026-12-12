@@ -40,25 +40,34 @@ class TallerTest {
 
     @Test
     void elNombreAdmiteHastaCienCaracteres() {
-        assertEquals(100, taller("a".repeat(100), INICIO, LIMITE, 10).getNombre().length());
-        assertThrows(TallerException.class, () -> taller("a".repeat(101), INICIO, LIMITE, 10));
+        String nombreDeCien = "a".repeat(100);
+        String nombreDeCientoUno = "a".repeat(101);
+
+        assertEquals(100, taller(nombreDeCien, INICIO, LIMITE, 10).getNombre().length());
+        assertThrows(TallerException.class, () -> taller(nombreDeCientoUno, INICIO, LIMITE, 10));
     }
 
     @Test
     void laFechaDeInicioDebeSerPosteriorAlAlta() {
+        LocalDate ayer = HOY.minusDays(1);
+
         assertThrows(TallerException.class, () -> taller("Taller", HOY, LIMITE, 10));
-        assertThrows(TallerException.class, () -> taller("Taller", HOY.minusDays(1), LIMITE, 10));
+        assertThrows(TallerException.class, () -> taller("Taller", ayer, LIMITE, 10));
     }
 
     @Test
     void laFechaLimiteDebeSerPosteriorAlAlta() {
+        LocalDate ayer = HOY.minusDays(1);
+
         assertThrows(TallerException.class, () -> taller("Taller", INICIO, HOY, 10));
-        assertThrows(TallerException.class, () -> taller("Taller", INICIO, HOY.minusDays(1), 10));
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, ayer, 10));
     }
 
     @Test
     void laFechaLimiteNoPuedeSerPosteriorALaDeInicio() {
-        assertThrows(TallerException.class, () -> taller("Taller", INICIO, INICIO.plusDays(1), 10));
+        LocalDate diaSiguiente = INICIO.plusDays(1);
+
+        assertThrows(TallerException.class, () -> taller("Taller", INICIO, diaSiguiente, 10));
     }
 
     @Test
