@@ -31,15 +31,18 @@ public class InscripcionController {
 
     @PostMapping
     public String confirmar(@RequestParam(required = false) String tallerId,
-            @RequestParam String nombre, @RequestParam String documento,
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String documento,
             Model model, RedirectAttributes redirect) {
         try {
             inscripciones.inscribir(taller(tallerId), nombre, documento);
             redirect.addFlashAttribute("mensaje", "Participante inscripto.");
             return "redirect:/inscripciones/nueva";
         } catch (InscripcionException ex) {
+            // UC-002 A1: el mensaje no pierde los datos ingresados.
             model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
-                    tallerId == null ? "" : tallerId, nombre, documento, ex.getMessage(), null));
+                    tallerId == null ? "" : tallerId, nombre == null ? "" : nombre,
+                    documento == null ? "" : documento, ex.getMessage(), null));
             return "inscribir/formulario";
         }
     }

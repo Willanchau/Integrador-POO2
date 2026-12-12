@@ -1,0 +1,91 @@
+Comando: /implement UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 16:40:43
+Fin: 2026-12-12 16:44:33  código de salida: 0
+
+[read]  -> completed
+[glob] docs/**/*.puml -> completed
+[glob] **/pom.xml -> completed
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/**/* -> completed
+[shell] Get-ChildItem docs/adr/*.md | ForEach-Object { "=== $($_.Name)"; Get-Content $_.FullName -TotalCount 8 } -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git status --porcelain; git log --oneline -8 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Leí la especificación y el código existente de UC-002. La implementación ya existe (entidad, repositorio, servicio, controlador y plantilla); toca **reconciliar**, no duplicar. Encontré dos desvíos concretos contra la especificación:
+
+- **A1 (datos faltantes)**: `nombre` y `documento` son `@RequestParam` obligatorios; si faltan, Spring responde 400 en vez de mostrar el mensaje en español que pide el flujo.
+- **A6 (no hay talleres abiertos)**: se muestra el mensaje, pero también el formulario con un `select` vacío y el botón «Inscribir»; el caso de uso dice que ahí termina.
+
+Aplico solo esos dos cambios.
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] mvn -q test-compile -> completed
+Compila. Verifico que las pruebas existentes de UC-002 sigan pasando tras el cambio de la plantilla y del controlador:
+
+[shell] mvn -q -Dtest=UC002InscribirUnParticipanteTest test -> completed
+[shell] Select-String -Path target/surefire-reports/*UC002InscribirUnParticipanteTest.txt -Pattern "Tests run" -> completed
+[execute]  -> completed
+[shell] git diff --stat -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Listo. UC-002 ya existía completo, así que **reconcilié** contra la especificación en vez de duplicar. Verifiqué `**Status:** Approved`, FR-002, NFR-001/002, C-001..C-004, el glosario, `docs/entity_model.md` y las ADR-001 a 011.
+
+**Dos desvíos reales, corregidos:**
+
+1. **A1 — datos faltantes.** `nombre` y `documento` eran `@RequestParam` obligatorios: un POST sin ellos devolvía 400 en lugar del mensaje en español que pide el flujo. Ahora son opcionales y la validación queda en el dominio (`El nombre es obligatorio.` / `El documento es obligatorio.`), con los datos ingresados preservados. El controlador normaliza `null` a `""` para no perder lo cargado.
+2. **A6 — no hay talleres abiertos.** Se mostraba el mensaje pero también el formulario con `select` vacío y botón «Inscribir», contradiciendo el «Use case ends». Ahora solo se muestra el mensaje, igual que en `cerrar/formulario.jte`.
+
+**Lo que ya estaba bien** (no lo toqué): BR-001, BR-002 (`vigentes >= cupo`), BR-003 (duplicado por documento solo entre vigentes), BR-004 (nace VIGENTE), BR-005/ADR-011 (`inscripcionAbierta`), A2, A3, A7 con los mensajes exactos, y A4 vía `@TraducirConflicto` + aspecto (ADR-008).
+
+**Verificación:** `mvn -q test-compile` sin errores y `UC002InscribirUnParticipanteTest` 14/14 en verde.
+
+**Pregunta abierta:** UC-002 A1 dice «algún dato es inválido», pero ninguna regla define mensaje para un documento de más de 9 caracteres o un nombre de más de 100 (el entity model fija las longitudes y la base los rechaza). No inventé el mensaje: queda para `/use-case-spec`.
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: ses_d943a5e04ffelof3jGwX5AmyUu
