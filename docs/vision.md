@@ -14,7 +14,7 @@ La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, e
 
 # Los talleres
 
-Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y recibe inscripciones hasta la fecha límite inclusive.
+Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y recibe inscripciones hasta la fecha límite inclusive. El bedel puede cerrar la inscripción antes de esa fecha; el cierre es definitivo y no cancela las inscripciones vigentes.
 
 # La inscripción
 
