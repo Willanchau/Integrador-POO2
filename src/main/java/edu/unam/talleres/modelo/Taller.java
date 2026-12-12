@@ -81,7 +81,7 @@ public class Taller {
         return nombre;
     }
 
-    // UC-002 BR-005 y UC-005 BR-003: se acepta hasta la fecha límite inclusive y
+    // UC-002 BR-005 y UC-005 BR-002: se acepta hasta la fecha límite inclusive y
     // mientras el bedel no haya cerrado la inscripción.
     public boolean inscripcionAbierta(LocalDate hoy) {
         return !inscripcionCerrada && !hoy.isAfter(fechaLimite);

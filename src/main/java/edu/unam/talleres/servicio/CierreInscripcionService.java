@@ -25,7 +25,7 @@ public class CierreInscripcionService {
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> abiertos() {
-        // UC-005 BR-003: solo se ofrecen los talleres que todavía aceptan inscripciones.
+        // UC-005 BR-002: solo se ofrecen los talleres que todavía aceptan inscripciones.
         LocalDate hoy = LocalDate.now(reloj);
         return talleres.findAllByOrderByIdAsc().stream()
                 .filter(taller -> taller.inscripcionAbierta(hoy))
