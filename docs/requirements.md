@@ -1,7 +1,7 @@
 # Requirements — Talleres
 
-Source: `docs/vision.md`. Single actor (bedel), no login.
-Project convention: user stories in Spanish as
+Fuente: `docs/vision.md`. Un solo actor (bedel), sin inicio de sesión.
+Convención del proyecto: historias de usuario en español como
 `Como [rol], quiero [objetivo] para que [beneficio].`
 
 ## Functional Requirements
@@ -28,4 +28,4 @@ Project convention: user stories in Spanish as
 | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |
 | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |
 | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |
-| C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |
+| C-004 | Sin seguridad | La aplicación no debe tener inicio de sesión, contraseñas, roles ni Spring Security. | Technical | | High | Open |

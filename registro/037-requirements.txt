@@ -1,0 +1,50 @@
+Comando: /requirements 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 18:19:05
+Fin: 2026-12-12 18:21:40  código de salida: 0
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[grep] \*\*(Status|Requirements):\*\* -> completed
+[read]  -> completed
+[grep] ^#  -> completed
+[read]  -> completed
+[glob] docs/**/*.puml -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] git status --short; git log --oneline -5; Get-ChildItem -Recurse -File src/main/java -Filter *.java | Select-Object -ExpandProperty FullName -> completed
+[read]  -> completed
+[grep] [Ii]nscript -> completed
+[read]  -> completed
+Ya leí el skill, sus referencias, la visión, el glosario, los casos de uso, el modelo de entidades y las ADR. El catálogo existe y está bastante alineado; encontré dos cosas para corregir y una para completar. Aplico:
+
+[edit]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[read]  -> completed
+[grep] Curso|Alumno|Cliente|Anotaci|Registro|Reserva|Capacidad|Vacante|Fecha de cierre|Deadline|Clausura|Bloqueo|DNI|Cédula|Usuario|Administrador -> completed
+[shell] git diff --stat; git diff -- docs/glossary.md -> completed
+Listo. Corrí el skill completo (no un chequeo abreviado): visión → catálogo → validación contra casos de uso y glosario.
+
+**Estado: el catálogo ya cubre la visión.** Los 5 FR mapean 1:1 con UC-001..005, y los 2 NFR y las 4 restricciones están enlazados por los cinco casos de uso.
+
+Validaciones que pasaron:
+- Gate de formato: las 5 historias cumplen `Como [rol], quiero [objetivo] para que [beneficio].` (convención de `AGENTS.md`, que reemplaza el gate en inglés del skill).
+- IDs únicos, `Status` completo en las tres tablas, NFR medibles y testeables.
+- `Status` derivado de los casos de uso: los cinco están `Approved` → todos los requisitos quedan `Open`. Correcto según la referencia del skill; no toqué nada a mano.
+- Términos del glosario usados en el catálogo: cero sinónimos de la columna `Avoid` (verificado con búsqueda).
+
+Cambios aplicados (4 líneas, 2 archivos):
+
+1. `docs/requirements.md` — encabezado en español (`Fuente`, `sin inicio de sesión`) para respetar la convención de specs del proyecto.
+2. `docs/requirements.md` — C-004 decía "no debe tener **usuarios**", que es sinónimo vetado de *Bedel* en el glosario. Quedó: "no debe tener inicio de sesión, contraseñas, roles ni Spring Security." Mismo alcance, sin el término ambiguo.
+3. `docs/glossary.md` — agregué **Inscripto**: *"Participante con una inscripción vigente en un taller; deja de serlo cuando su inscripción se cancela."* El término se usa en FR-002/004/005, en UC-002/004/005 y en el nombre del DTO `InscriptoOpcion`, pero no estaba definido. Sin `Avoid`: "Anotado" aparece en la visión como descripción del problema y marcarlo dispararía falsos positivos en `spec-review`.
+
+Un punto que NO cambié, y es tu decisión: el código y las pruebas de los cinco casos de uso ya existen, pero los UC siguen en `**Status:** Approved`. Como el progreso de los requisitos se deriva de ahí, todo el catálogo queda `Open`. Si el trabajo está verificado, lo correcto es subir los UC a `Implemented`/`Tested` en el skill de casos de uso, y ahí los FR pasan solos a `Implemented`/`Verified`. No lo hice porque es una decisión de estado de los UC, no del catálogo.
+
+Sesión: ses_d93e05131ffeKK8oXKZEiL54lK
