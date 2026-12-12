@@ -137,4 +137,16 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
                 .setName("Inscripción a talleres"))).isVisible();
         assertEquals(0, inscripciones.count());
     }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: No hay talleres con la inscripción abierta",
+            businessRules = { "BR-005" })
+    void avisaCuandoNingunTallerTieneLaInscripcionAbierta() {
+        talleres.save(DatosPrueba.tallerCerrado("Taller cerrado", 2));
+        irA("/inscripciones/nueva");
+
+        assertThat(pagina.getByText("No hay talleres con la inscripción abierta.")).isVisible();
+        assertThat(pagina.getByRole(AriaRole.OPTION)).hasCount(0);
+        assertEquals(0, inscripciones.count());
+    }
 }

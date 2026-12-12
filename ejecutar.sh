@@ -13,6 +13,13 @@
 #
 # Ver ejecutar.md.
 set -u
+
+# Git Bash en Windows convierte en ruta cualquier argumento que empiece con "/"
+# (por ejemplo, el mensaje del commit); Python, en cambio, necesita la ruta de
+# Windows del archivo temporal y escribir en UTF-8. Cada defecto rompe el
+# registro o el historial.
+export PYTHONIOENCODING=utf-8
+
 MODELO="${MODELO:-opencode/deepseek-v4.1-flash-free}"
 
 if [ $# -lt 1 ]; then
@@ -83,7 +90,11 @@ for candidato in python3 python; do
   fi
 done
 if [ -n "$PY" ]; then
-  "$PY" - "$EVENTOS" >> "$BASE.txt" <<'EOF'
+  EVENTOS_PY="$EVENTOS"
+  if command -v cygpath >/dev/null 2>&1; then
+    EVENTOS_PY="$(cygpath -w "$EVENTOS")"
+  fi
+  "$PY" - "$EVENTOS_PY" >> "$BASE.txt" <<'EOF'
 import json, sys
 print()
 for linea in open(sys.argv[1], encoding='utf-8'):
@@ -103,7 +114,7 @@ else
   echo "(sin python: el detalle está en $BASE.export.json)" >> "$BASE.txt"
 fi
 
-SESION=$(grep -o '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
+SESION=$(grep -ao '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
 rm -f "$EVENTOS"
 if [ -n "$SESION" ]; then
   echo "Sesión: $SESION" >> "$BASE.txt"
@@ -117,12 +128,12 @@ if [ -n "$(git diff --cached --name-only -- . ':(exclude)registro')" ]; then
 else
   RESUMEN="$DESCRIPCION (sin cambios en el proyecto)"
 fi
-git commit -q -m "$RESUMEN" -m "Modelo: $MODELO
+MSYS_NO_PATHCONV=1 git commit -q -m "$RESUMEN" -m "Modelo: $MODELO
 Sesión: ${SESION:-desconocida}
 Registro: $BASE.txt"
 
 echo
-sed -n '/^$/,$p' "$BASE.txt" | grep -v '^\[' | tail -20
+sed -n '/^$/,$p' "$BASE.txt" | grep -av '^\[' | tail -20
 echo
 echo "Registro: $BASE.txt"
 echo "Commit:   $(git log -1 --format='%h %s')"

@@ -1,0 +1,57 @@
+Comando: /entity-model 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-11 19:37:26
+Fin: 2026-12-11 19:39:28  código de salida: 0
+
+[read]  -> completed
+[execute]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-ChildItem -Recurse -File docs | Select-Object -ExpandProperty FullName; Write-Output "---MIGRATIONS---"; Get-ChildItem -Recurse -File src/main/resources/db/migration -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName; Write-Output "---ENTITIES---"; Get-ChildItem -Recurse -File src/main/java -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName -> completed
+[read]  -> completed
+[shell] Get-Content src/main/resources/db/migration/V001__create_taller_table.sql; Write-Output "=====V002====="; Get-Content src/main/resources/db/migration/V002__create_inscripcion_table.sql -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Select-String -Path src -Include *.java,*.sql,*.jte -Pattern "limite|Limite|LIMITE|fechaInicio|fecha_limite" -Recurse | Select-Object Path,LineNumber,Line | Format-Table -Wrap -AutoSize | Out-String -Width 200 -> completed
+[shell] Select-String -Path docs\*.md,docs\**\*.md -Pattern "l.mite|l.mites|fecha de inicio|fecha" -AllMatches | Select-Object Path,LineNumber,Line | Format-Table -Wrap -AutoSize | Out-String -Width 200 -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-ChildItem docs\adr\*.md | ForEach-Object { Write-Output "`n================ $($_.Name) ================"; Get-Content $_.FullName } -> completed
+[read]  -> completed
+[read]  -> completed
+[write]  -> completed
+[read]  -> completed
+[shell] git diff --stat; Write-Output "---"; git diff -- docs/entity_model.md -> completed
+[shell] $p = "docs\entity_model.md"; $c = [System.IO.File]::ReadAllText((Resolve-Path $p)); $c = $c -replace "`r`n","`n"; $c = $c -replace "`n","`r`n"; [System.IO.File]::WriteAllText((Resolve-Path $p), $c, (New-Object System.Text.UTF8Encoding($false))); git diff --stat -> completed
+[read]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Listo. Corrí el skill completo y el modelo estaba desactualizado contra la documentación vigente.
+
+**Qué encontré**
+
+`docs/entity_model.md` no tenía `fecha_limite` en `TALLER`, pero:
+- `ADR-010` (Aceptada, 2026-12-11) dice literalmente: *"El esquema se documenta en `docs/entity_model.md` con la columna `fecha_limite DATE NOT NULL`"*.
+- El glosario define Taller con **fecha de inicio + fecha límite de inscripción**.
+- `UC-001` BR-005 valida `fecha de alta < fecha límite <= fecha de inicio`.
+
+**Qué cambié**
+
+- `TALLER`: agregué `fecha_limite` (Date, `-`, `Not Null`), aclaré que `fecha` es la **fecha de inicio**, y actualicé la descripción al glosario.
+- Agregué `**Constraints:**` con la regla cruzada de ADR-010: fecha de alta < fecha límite ≤ fecha de inicio.
+- `INSCRIPCION`: sin cambios (ya estaba alineado con ADR-007 y V002).
+
+**Validación del documento**: ER, headings `###` en mayúsculas, 5 columnas por tabla, tipos de dato del set cerrado y reglas de validación del vocabulario cerrado. Todo pasa.
+
+**Dos hallazgos que NO toqué (fuera del alcance del skill)**
+
+1. El código NO tiene `fecha_limite`: no existe `V003` y `Taller.java:25` solo tiene `fecha`. ADR-010 pide la migración V003 con backfill `fecha_limite = fecha`. Eso lo hace `flyway-migration` + `implement`.
+2. `docs/requirements.md` FR-001 quedó viejo: dice *"nombre, fecha y cupo"*, sin fecha límite. El glosario, UC-001 y ADR-010 lo contradicen. Lo reporta `spec-review`; no lo edité por mi cuenta.
+
+Risk: none — solo documento pasivo.
+
+¿Querés que siga con la V003 y el cambio de `Taller`, o que primero actualice FR-001 en requirements?
+
+Sesión: ses_d98bef017ffePUwhsY8Drk7Pjr

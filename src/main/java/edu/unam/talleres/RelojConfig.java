@@ -1,0 +1,18 @@
+package edu.unam.talleres;
+
+import java.time.Clock;
+import java.time.ZoneId;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class RelojConfig {
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    @Bean
+    public Clock reloj() {
+        return Clock.system(ZONA);
+    }
+}
