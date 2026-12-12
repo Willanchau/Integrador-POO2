@@ -56,6 +56,13 @@ public final class DatosPrueba {
         return new Taller(nombre, FECHA_INICIO, HOY.minusDays(1), cupo, HOY.minusDays(30));
     }
 
+    /** Taller con la inscripción cerrada por el bedel antes de la fecha límite. */
+    public static Taller tallerConInscripcionCerrada(String nombre, int cupo) {
+        Taller taller = taller(nombre, cupo);
+        taller.cerrarInscripcion(HOY);
+        return taller;
+    }
+
     public static Inscripcion inscripcion(Taller taller, String nombre, String documento) {
         return new Inscripcion(taller, nombre, documento);
     }

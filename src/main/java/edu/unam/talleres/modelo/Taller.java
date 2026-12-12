@@ -30,6 +30,9 @@ public class Taller {
     @Column(nullable = false)
     private int cupo;
 
+    @Column(name = "inscripcion_cerrada", nullable = false)
+    private boolean inscripcionCerrada;
+
     @Version
     private long version;
 
@@ -78,9 +81,19 @@ public class Taller {
         return nombre;
     }
 
-    // UC-002 BR-005: la inscripción se acepta hasta la fecha límite inclusive.
+    // UC-002 BR-005 y UC-005 BR-003: se acepta hasta la fecha límite inclusive y
+    // mientras el bedel no haya cerrado la inscripción.
     public boolean inscripcionAbierta(LocalDate hoy) {
-        return !hoy.isAfter(fechaLimite);
+        return !inscripcionCerrada && !hoy.isAfter(fechaLimite);
+    }
+
+    // UC-005 BR-002: solo se cierra un taller que todavía tiene la inscripción abierta.
+    public void cerrarInscripcion(LocalDate hoy) {
+        if (!inscripcionAbierta(hoy)) {
+            throw new InscripcionException("La inscripción al taller ya está cerrada.");
+        }
+        // UC-005 BR-003: el cierre es inmediato y definitivo.
+        this.inscripcionCerrada = true;
     }
 
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado) {
