@@ -1,0 +1,62 @@
+Comando: /playwright-test UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 17:24:23
+Fin: 2026-12-12 17:39:54  código de salida: 0
+
+I'll read the skill file first.
+
+[read]  -> completed
+[glob] src/test/java/**/*.java -> completed
+[grep] playwright -> completed
+[glob] docs/use_cases/UC-005* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] cambió|cerrar -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] ### A|cambió -> completed
+[glob] docs/**/adr/*.md -> completed
+[grep] Playwright|cambió|optimistic|navegador -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] mvn -q -DskipTests test-compile 2>&1 | Select-Object -Last 30 -> completed
+[shell] mvn failsafe:integration-test failsafe:verify -Dit.test=UC005CerrarInscripcionIT -DfailIfNoSpecifiedTests=false 2>&1 | Select-Object -Last 60 -> completed
+[shell] mvn failsafe:integration-test failsafe:verify "-Dit.test=UC005CerrarInscripcionIT" "-DfailIfNoSpecifiedTests=false" 2>&1 | Select-Object -Last 60 -> completed
+[grep] scenario|void  -> completed
+[grep] cambió durante la confirmación -> completed
+[read]  -> completed
+The class exists and its 4 tests pass. Now I'll reconcile it with the spec's success postcondition (BR-004), which the main flow never asserts.
+
+[edit]  -> completed
+[edit]  -> completed
+[shell] mvn -q -DskipTests test-compile 2>&1 | Select-Object -Last 20; mvn failsafe:integration-test failsafe:verify "-Dit.test=UC005CerrarInscripcionIT" "-DfailIfNoSpecifiedTests=false" 2>&1 | Select-String -Pattern "Tests run|ERROR|BUILD" | Select-Object -Last 15 -> completed
+[read]  -> completed
+[shell] mvn verify 2>&1 | Select-String -Pattern "Tests run:|BUILD|ERROR\]" | Select-Object -Last 25 -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Listo. Leí el skill y ejecuté el flujo completo para **UC-005**.
+
+**Estado del caso:** `Approved` → la compuerta permite probar (no toqué `**Status:**`).
+
+**Qué encontré:** `UC005CerrarInscripcionIT` ya existía con 4 tests (principal, A1, A2, A4) y pasaba. Reconcilié contra la especificación y detecté un hueco real: el recorrido principal nunca afirmaba la postcondición de éxito «las inscripciones vigentes se conservan», o sea **BR-004**.
+
+**Cambio (un archivo, solo prueba):** en el flujo principal sembré una inscripción vigente y cerré con `assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE))`, sumando `BR-004` a la anotación `@UseCase`.
+
+**Sobre A3 («El taller cambió durante la confirmación»):** no lo agregué al navegador, y no es una omisión. Esa alternativa exige una carrera entre lectura y flush del bloqueo optimista (ADR-003/ADR-008) que no es reproducible de forma determinista desde el navegador. La convención vigente del proyecto —UC-002 A4, mismo caso— es cubrirla con MockMvc y servicio mockeado, y eso ya existe: `UC005TallerCambiadoTest`. Duplicarla en Playwright habría inventado un mensaje en pantalla, que es justo lo que el skill prohíbe.
+
+**Verificación:** `mvn verify` completo en verde — 77 unitarias + 22 IT, `BUILD SUCCESS`, incluida `UC005CerrarInscripcionIT` con sus 4 tests.
+
+Lo que NO hice: no edité `pom.xml`, no toqué `docs/`, no corrí `uc-coverage`.
+
+Siguiente: /coverage-check UC-005
+
+Sesión: ses_d94126271ffee1CNazkxitOeFZ

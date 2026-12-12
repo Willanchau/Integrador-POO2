@@ -10,16 +10,18 @@ import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.BaseNavegadorIT;
 import edu.unam.talleres.DatosPrueba;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.junit.jupiter.api.Test;
 
 class UC005CerrarInscripcionIT extends BaseNavegadorIT {
 
     @Test
-    @UseCase(id = "UC-005", businessRules = { "BR-001", "BR-002", "BR-003" })
+    @UseCase(id = "UC-005", businessRules = { "BR-001", "BR-002", "BR-003", "BR-004" })
     void cierraLaInscripcionDeUnTallerAntesDeLaFechaLimite() {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 3));
         Taller otro = talleres.save(DatosPrueba.taller("Taller de Base de datos", 3));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
 
         // Steps 1 y 2: el bedel pide cerrar y el sistema muestra los talleres abiertos.
         irA("/inscripciones/cerrar");
@@ -44,6 +46,9 @@ class UC005CerrarInscripcionIT extends BaseNavegadorIT {
         irA("/inscripciones/nueva");
         assertThat(pagina.getByLabel("Taller")).containsText("Taller de Base de datos");
         assertEquals(0, pagina.getByText("Taller de Java").count());
+
+        // BR-004: el cierre no cancela las inscripciones vigentes del taller.
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
