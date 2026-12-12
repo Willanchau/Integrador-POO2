@@ -27,6 +27,15 @@ Reglas centrales:
 - Cancelar no borra la inscripción: la deja como constancia sin vigencia.
 - Cerrar la inscripción no cancela a los inscriptos vigentes.
 
+## Extensiones elegidas
+
+- **Cerrar la inscripción de un taller (chica, UC-005).** El bedel puede cerrar
+  anticipadamente la inscripción de un taller antes de su fecha límite. Un taller
+  cerrado deja de ofrecerse para inscribir y no recibe nuevas inscripciones, pero
+  conserva las inscripciones vigentes y su fecha límite no cambia. El cierre es
+  definitivo: no hay operación para reabrirlo.
+- No se implementó una segunda extensión.
+
 ## Stack
 
 - Java 21
