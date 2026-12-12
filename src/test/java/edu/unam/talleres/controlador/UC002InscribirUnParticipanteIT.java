@@ -28,7 +28,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         // Step 1: el bedel solicita inscribir un participante.
         irA("/inscripciones/nueva");
 
-        // Step 2: el sistema muestra los talleres con la inscripción abierta.
+        // Step 2: el sistema muestra el formulario con los talleres que tienen la inscripción abierta.
         assertThat(pagina.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
                 .setName("Inscribir un participante"))).isVisible();
         assertThat(pagina.getByLabel("Taller")).isVisible();
@@ -45,7 +45,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         // Step 4: el bedel confirma la inscripción.
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
-        // Steps 5 y 6: el sistema valida la inscripción, la deja vigente y confirma.
+        // Steps 5, 6 y 7: el sistema valida, crea la inscripción vigente y confirma.
         assertThat(pagina.getByText("Participante inscripto.")).isVisible();
         assertTrue(pagina.url().contains("/inscripciones/nueva"));
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
@@ -105,6 +105,10 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
         assertThat(pagina.getByText("El taller ya no tiene lugar.")).isVisible();
+        // A2: el mensaje no pierde los datos ingresados.
+        assertThat(pagina.getByLabel("Taller")).hasValue(taller.getId().toString());
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Luis");
+        assertThat(pagina.getByLabel("Documento")).hasValue("22222222");
         assertEquals(1, inscripciones.count());
         assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
@@ -122,6 +126,10 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
         assertThat(pagina.getByText("La persona ya está inscripta en el taller.")).isVisible();
+        // A3: el mensaje no pierde los datos ingresados.
+        assertThat(pagina.getByLabel("Taller")).hasValue(taller.getId().toString());
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Ana");
+        assertThat(pagina.getByLabel("Documento")).hasValue("12345678");
         assertEquals(1, inscripciones.count());
         assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
@@ -166,6 +174,7 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
     @UseCase(id = "UC-002", scenario = "A7: La inscripción al taller está cerrada", businessRules = { "BR-005" })
     void avisaCuandoLaInscripcionSeCierraAntesDeConfirmar() {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        Taller otro = talleres.save(DatosPrueba.taller("Taller de Base de Datos", 2));
         irA("/inscripciones/nueva");
 
         // Step 3: la pantalla ofreció el taller abierto y el bedel ingresó los datos.
@@ -178,10 +187,16 @@ class UC002InscribirUnParticipanteIT extends BaseNavegadorIT {
         actualizado.cerrarInscripcion(DatosPrueba.HOY);
         talleres.save(actualizado);
 
-        // Step 4: el bedel confirma; step 5 detecta que la inscripción ya está cerrada.
+        // Step 4: el bedel confirma; step 6 detecta que la inscripción ya está cerrada.
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
 
         assertThat(pagina.getByText("La inscripción al taller está cerrada.")).isVisible();
+        // A7: el mensaje no pierde el nombre ni el documento ingresados, y el taller
+        // que se cerró deja de ofrecerse (BR-005).
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Ana");
+        assertThat(pagina.getByLabel("Documento")).hasValue("12345678");
+        assertThat(pagina.getByLabel("Taller")).not().containsText("Taller de Java");
+        assertThat(pagina.getByLabel("Taller")).containsText(otro.getNombre());
         assertEquals(0, inscripciones.count());
         assertFalse(talleres.findById(taller.getId()).orElseThrow().inscripcionAbierta(DatosPrueba.HOY));
     }
