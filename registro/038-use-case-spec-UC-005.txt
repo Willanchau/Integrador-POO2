@@ -1,0 +1,61 @@
+Comando: /use-case-spec UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 18:22:16
+Fin: 2026-12-12 18:26:11  código de salida: 0
+
+I'll start by reading the skill file and the required context.
+
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/**/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-ChildItem docs/adr/*.md | ForEach-Object { "=== $($_.Name)"; Get-Content $_.FullName -TotalCount 12 } -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] UC-005 -> completed
+[shell] python --version; python3 --version; git status --short; git log --oneline -5 -> completed
+[shell] Get-ChildItem registro | Select-Object -Last 6 -ExpandProperty Name; "---"; Get-Content registro/038-use-case-spec-UC-005.txt; "---"; Get-ChildItem registro | Where-Object { $_.Name -like '*use-case-spec*' } | Select-Object -ExpandProperty Name -> completed
+[shell] Get-Content registro/028-use-case-spec-UC-001.txt; "=== export json (first 40 lines)"; Get-Content registro/028-use-case-spec-UC-001.export.json -TotalCount 40 -> completed
+[shell] Get-ChildItem .opencode -Recurse -File | Select-Object -ExpandProperty FullName | Select-Object -First 60 -> completed
+[shell] python .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict "docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md"; "EXIT=$LASTEXITCODE" -> completed
+Baseline is structurally clean. Now reconciling the spec against ADR-011, the glossary, and the skill's semantic rules.
+
+[write]  -> completed
+[shell] python .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict "docs/use_cases/UC-*.md"; "EXIT=$LASTEXITCODE"; "---"; Get-ChildItem docs/use_cases | Select-Object -ExpandProperty Name -> completed
+[shell] $files = Get-ChildItem docs/use_cases/UC-*.md | ForEach-Object { $_.FullName }; python .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict @files; "EXIT=$LASTEXITCODE" -> completed
+[shell] git diff --stat; "---"; git diff -- docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md -> completed
+[shell] $b=[IO.File]::ReadAllBytes("docs/use_cases/UC-004-consultar-inscriptos.md"); $crlf=0; for($i=0;$i -lt $b.Length-1;$i++){ if($b[$i] -eq 13 -and $b[$i+1] -eq 10){$crlf++} }; "UC-004 CRLF pairs: $crlf"; $b2=[IO.File]::ReadAllBytes("docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md"); $crlf2=0; $lf2=0; for($i=0;$i -lt $b2.Length;$i++){ if($b2[$i] -eq 10){ if($i -gt 0 -and $b2[$i-1] -eq 13){$crlf2++} else {$lf2++} } }; "UC-005 CRLF: $crlf2  bareLF: $lf2" -> completed
+[shell] $p="docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md"; $t=[IO.File]::ReadAllText($p); $t=$t -replace "`r`n","`n"; $t=$t -replace "`n","`r`n"; [IO.File]::WriteAllText($p,$t,(New-Object System.Text.UTF8Encoding($false))); $b=[IO.File]::ReadAllBytes($p); $crlf=0; $lf=0; for($i=0;$i -lt $b.Length;$i++){ if($b[$i] -eq 10){ if($i -gt 0 -and $b[$i-1] -eq 13){$crlf++} else {$lf++} } }; "CRLF=$crlf bareLF=$lf"; "BOM bytes: $($b[0]) $($b[1]) $($b[2])" -> completed
+[shell] python .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict "docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md"; "EXIT=$LASTEXITCODE"; git diff --stat -> completed
+[execute]  -> completed
+Listo. Reconcilié UC-005 contra las fuentes y las reglas del skill.
+
+**Archivo escrito** (uno solo, como corresponde al alcance de un caso de uso):
+`docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md`
+
+**Qué corregí y por qué**
+- **Precondición eliminada.** Decía «Hay al menos un taller con la inscripción abierta», pero eso lo evalúa el paso 2 y lo viola A1 — el skill prohíbe precondiciones que el propio caso de uso establece o evalúa. Queda el placeholder explícito.
+- **A3 cita el mensaje exacto** de ADR-011: «El taller cambió y la inscripción no se cerró.», en vez de una descripción genérica.
+- **A5 nueva: «Falta elegir el taller».** BR-001 ya existía, pero ninguna regla puede quedar sin flujo que la pruebe. La agregué al final, no en el medio, porque **ADR-011 referencia «UC-005 A2» y «UC-005 BR-004»** — renumerar habría roto esas referencias.
+- **Terminología del glosario**: «fecha límite» → «fecha límite de inscripción» en todo el archivo.
+- **BR-002 y BR-003 ampliadas** para cubrir lo que ADR-011 decide: solo se ofrecen los talleres abiertos, y la fecha límite no se pisa al cerrar.
+- **Postcondiciones**: las vigentes ahora dicen que siguen contando para el cupo; sumé que la fecha límite no cambia.
+
+**Verificación:** `validate_use_case.py --strict` sobre los 5 archivos de `docs/use_cases/`: 0 errores, 0 warnings. Nombres de archivo cotejados contra `docs/use_cases.puml`.
+
+**Clarified:** nada — `requirements.md`, el glosario, `entity_model.md` y ADR-011 respondían todo.
+**Assumed:** (1) UC-005 no necesita precondición, porque A1 cubre la lista vacía; (2) el trigger es la decisión del bedel antes de la fecha límite, un evento, no un estado; (3) el texto del mensaje de A5 queda redactado según NFR-002 porque no hay cadena definida en ADR.
+**Open:** nada pendiente.
+
+Antes de moverlo a `Reviewed`, pasale `/spec-review UC-005`: el validador chequea estructura, no si el goal es un objetivo de usuario real ni si las postcondiciones son garantías. Ojo también con que A5 es flujo nuevo y probablemente no esté cubierto por las pruebas de `spring-boot-test`/`playwright-test` ya corridas.
+
+Sesión: ses_d93dd62e6ffe5XbKDf24fr99bY
