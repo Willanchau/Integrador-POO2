@@ -14,6 +14,7 @@ import java.util.List;
 
 import edu.unam.talleres.LimpiezaBase;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.dto.TallerOpcion;
 import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.servicio.InscripcionService;
@@ -43,7 +44,7 @@ class UC002TallerCambiadoTest extends LimpiezaBase {
     @Test
     @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación")
     void muestraElMensajeCuandoElTallerCambio() throws Exception {
-        when(servicio.talleres()).thenReturn(List.of());
+        when(servicio.talleres()).thenReturn(List.of(new TallerOpcion(1L, "Taller de Java")));
         doThrow(new ConflictoConcurrenciaException("El taller cambió y la inscripción no quedó hecha.",
                 new ObjectOptimisticLockingFailureException(Taller.class, 1L)))
                 .when(servicio).inscribir(anyLong(), anyString(), anyString());
@@ -55,6 +56,12 @@ class UC002TallerCambiadoTest extends LimpiezaBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("inscribir/formulario"))
                 .andExpect(content().string(containsString(
-                        "El taller cambió y la inscripción no quedó hecha.")));
+                        "El taller cambió y la inscripción no quedó hecha.")))
+                .andExpect(content().string(containsString(
+                        "<option value=\"1\" selected>Taller de Java</option>")))
+                .andExpect(content().string(containsString(
+                        "id=\"nombre\" name=\"nombre\" type=\"text\" value=\"Ana\"")))
+                .andExpect(content().string(containsString(
+                        "id=\"documento\" name=\"documento\" type=\"text\" value=\"12345678\"")));
     }
 }

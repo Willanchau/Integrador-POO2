@@ -70,6 +70,44 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
     }
 
     @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-004", "BR-006" })
+    void aceptaElNombreDeCienCaracteresYElDocumentoDeNueve() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        String nombre = "a".repeat(100);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", nombre)
+                        .param("documento", "123456789"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"))
+                .andExpect(flash().attribute("mensaje", "Participante inscripto."));
+
+        List<Inscripcion> vigentes = inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
+        assertEquals(1, vigentes.size());
+        assertEquals(nombre, vigentes.get(0).getNombre());
+        assertEquals("123456789", vigentes.get(0).getDocumento());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-004", "BR-006" })
+    void registraElNombreYElDocumentoSinEspaciosAlInicioYAlFinal() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "  Ana  ")
+                        .param("documento", " 12345678 "))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("mensaje", "Participante inscripto."));
+
+        List<Inscripcion> vigentes = inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
+        assertEquals(1, vigentes.size());
+        assertEquals("Ana", vigentes.get(0).getNombre());
+        assertEquals("12345678", vigentes.get(0).getDocumento());
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
     void conservaLosDatosIngresadosCuandoElMensajeEsDeError() throws Exception {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
@@ -147,6 +185,45 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-006" })
+    void rechazaElNombreDeMasDeCienCaracteres() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        String nombre = "a".repeat(101);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", nombre)
+                        .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString(
+                        "El nombre del participante admite hasta cien caracteres.")))
+                .andExpect(content().string(containsString(
+                        "id=\"nombre\" name=\"nombre\" type=\"text\" value=\"" + nombre + "\"")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-006" })
+    void rechazaElDocumentoDeMasDeNueveCaracteres() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", "1234567890"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString(
+                        "El documento del participante admite hasta nueve caracteres.")))
+                .andExpect(content().string(containsString(
+                        "id=\"documento\" name=\"documento\" type=\"text\" value=\"1234567890\"")));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
     void rechazaLaInscripcionSiElCupoEstaCompleto() throws Exception {
         Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 1));
@@ -207,6 +284,25 @@ class UC002InscribirUnParticipanteTest extends LimpiezaBase {
                         .param("tallerId", taller.getId().toString())
                         .param("nombre", "Ana")
                         .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("La persona ya está inscripta en el taller.")));
+
+        assertEquals(1, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto",
+            businessRules = { "BR-003", "BR-006" })
+    void reconoceElDuplicadoAunqueElDocumentoTengaEspacios() throws Exception {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 2));
+        inscripciones.save(DatosPrueba.inscripcion(taller, "Ana", "12345678"));
+
+        // BR-006: el documento se compara sin los espacios al inicio y al final.
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Ana")
+                        .param("documento", " 12345678 "))
                 .andExpect(status().isOk())
                 .andExpect(view().name("inscribir/formulario"))
                 .andExpect(content().string(containsString("La persona ya está inscripta en el taller.")));
