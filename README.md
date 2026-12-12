@@ -140,4 +140,4 @@ se derivan de ellos.
 
 El proyecto se desarrolla con los skills AIUP de `.opencode/skills/`. Cada
 corrida se registra con `./ejecutar.sh` en `registro/` y se confirma con un
-commit convencional.
+commit cuyo mensaje es el comando del skill, por ejemplo `/implement UC-005`.

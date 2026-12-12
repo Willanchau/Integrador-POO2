@@ -1,0 +1,74 @@
+Comando: /spring-boot-test UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-12 17:11:14
+Fin: 2026-12-12 17:23:56  código de salida: 0
+
+I'll read the skill file first.
+
+[read]  -> completed
+[glob] docs/use_cases/UC-005*.md -> completed
+[read]  -> completed
+[shell] if (Test-Path .codegraph) { "codegraph: yes" } else { "codegraph: no" }; Get-ChildItem src -Recurse -File | Select-Object -ExpandProperty FullName -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] BR-004 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] Get-ChildItem -Name pom.xml,mvnw.cmd,mvnw; Select-String -Path pom.xml -Pattern "artifactId|java.version|maven-surefire" -SimpleMatch | Select-Object -First 40 -> completed
+[shell] Select-String -Path pom.xml -Pattern "surefire|failsafe|java.version|<name>" | ForEach-Object { $_.Line.Trim() } -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] .\mvnw.cmd -q test "-Dtest=UC005CerrarInscripcionTest,UC005TallerCambiadoTest,UC005ConcurrenciaTest" 2>&1 | Select-Object -Last 60 -> completed
+[shell] Get-ChildItem target\surefire-reports\*.txt | ForEach-Object { $_.Name; Get-Content $_.FullName | Select-Object -First 30 } -> completed
+[shell] Get-ChildItem target\surefire-reports\*.txt | Select-Object Name,LastWriteTime; Get-ChildItem target\failsafe-reports\*.txt -ErrorAction SilentlyContinue | Select-Object Name,LastWriteTime -> completed
+[shell] .\mvnw.cmd test "-Dtest=UC005CerrarInscripcionTest,UC005TallerCambiadoTest,UC005ConcurrenciaTest" > target\uc005.log 2>&1; "exit=$LASTEXITCODE"; Get-Content target\uc005.log | Select-String -Pattern "Tests run|ERROR|BUILD|FAIL" | Select-Object -Last 25 -> completed
+[shell] .\mvnw.cmd test > target\suite.log 2>&1; "exit=$LASTEXITCODE"; Get-Content target\suite.log | Select-String -Pattern "Tests run:.*(Failures|Errors)|BUILD|ERROR\]" | Select-Object -Last 25 -> completed
+[shell] Remove-Item target\uc005.log,target\suite.log -ErrorAction SilentlyContinue; git status --short; git diff --stat -> completed
+[read]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Corrí el skill completo sobre UC-005. Estado `Approved`, así que se puede probar.
+
+## Lo que ya estaba (lo verifiqué, no lo di por hecho)
+
+Convención del proyecto: `@SpringBootTest` + `@AutoConfigureMockMvc`, MockMvc contra el `@Controller`, `LimpiezaBase` para limpiar la base y `RelojFijo` para fijar la fecha. La clase `UC005CerrarInscripcionTest` ya cubría:
+
+- **Flujo principal** (pasos 1–6) + BR-003: cierra, redirige con `Inscripción cerrada.`, deja de ofrecerse y de aceptar inscripciones.
+- **A1**: «No hay talleres con la inscripción abierta.»
+- **A2**: «La inscripción al taller ya está cerrada.» (cerrado por el bedel y vencido por fecha).
+- **A3**: `UC005TallerCambiadoTest` (mensaje en la pantalla) y `UC005ConcurrenciaTest` sin mocks (exactamente un cierre gana, el resto recibe excepción de dominio).
+- **A4**: el formulario no modifica datos.
+- **BR-001**: taller obligatorio.
+
+## El hueco real
+
+**BR-004** —«el cierre no cancela las inscripciones vigentes: se conservan como constancia y siguen contando para el cupo»— no tenía ninguna prueba. El flujo principal afirmaba `assertEquals(0, inscripciones.count())`, que solo decía que no había inscriptos, no que se conservaran.
+
+Agregué `elCierreConservaLasInscripcionesVigentesDelTaller`: taller con cupo 2 y dos vigentes más una cancelada; tras el cierre afirma que no se borró ni canceló nada (`countByTallerAndEstado` VIGENTE=2, CANCELADA=1) y que la consulta de UC-004 sigue mostrando a los vigentes.
+
+## Verificación
+
+- Focused: `UC005CerrarInscripcionTest` 7/7, `UC005TallerCambiadoTest` 1/1, `UC005ConcurrenciaTest` 1/1 → 9/9 verde.
+- Suite completa: **77 tests, 0 fallos**.
+
+Un detalle honesto: «siguen contando para el cupo» no es observable después del cierre por UI (el taller cerrado ya no acepta inscripciones), así que lo verifiqué sobre el conteo de vigentes, que es lo que el cupo consume.
+
+`Risk: none` — solo agregué un test; no toqué código de producción.
+
+Siguiente: `/coverage-check UC-005`
+
+Sesión: ses_d941e6835ffeaZm7wAELiojtkx
