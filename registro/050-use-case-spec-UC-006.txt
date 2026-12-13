@@ -1,0 +1,6 @@
+Comando: /use-case-spec UC-006
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 00:58:41
+Fin: 2026-12-13 01:00:45  código de salida: 1
+(sin python: el detalle está en registro/050-use-case-spec-UC-006.export.json)
+Sesión: ses_d92727614ffeqzTSUhy4HgltFn
