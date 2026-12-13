@@ -94,6 +94,29 @@ class UC006EditarUnTallerIT extends BaseNavegadorIT {
     }
 
     @Test
+    @UseCase(id = "UC-006", scenario = "A2: Datos faltantes o inválidos", businessRules = { "BR-001" })
+    void rechazaElNombreFaltanteSinPerderLosDatos() {
+        Taller taller = talleres.save(DatosPrueba.taller("Taller de Java", 3));
+        irA("/talleres/editar");
+        pagina.getByLabel("Taller").selectOption(taller.getId().toString());
+        pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
+                .setName("Elegir taller")).click();
+
+        pagina.getByLabel("Nombre").fill("");
+        pagina.getByLabel("Cupo").fill("7");
+        pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
+                .setName("Guardar cambios")).click();
+
+        assertThat(pagina.getByText("El nombre es obligatorio.")).isVisible();
+        assertEquals("", pagina.getByLabel("Nombre").inputValue());
+        assertEquals("7", pagina.getByLabel("Cupo").inputValue());
+        assertEquals(DatosPrueba.fechaInicio(), pagina.getByLabel("Fecha de inicio").inputValue());
+        Taller guardado = talleres.findById(taller.getId()).orElseThrow();
+        assertEquals("Taller de Java", guardado.getNombre());
+        assertEquals(3, guardado.getCupo());
+    }
+
+    @Test
     @UseCase(id = "UC-006", scenario = "A3: El cupo queda por debajo de los inscriptos vigentes",
             businessRules = { "BR-004" })
     void rechazaElCupoMenorQueLosInscriptosVigentesYAceptaElIgual() {

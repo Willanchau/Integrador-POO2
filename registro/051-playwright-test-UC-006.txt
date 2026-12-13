@@ -1,0 +1,69 @@
+Comando: /playwright-test UC-006
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 03:21:56
+Fin: 2026-12-13 03:26:59  código de salida: 0
+
+I'll read the skill file first.
+
+[read]  -> completed
+[glob] docs/use_cases/UC-006*.md -> completed
+[read]  -> completed
+Status **Approved** — gate OK. Now let me map the code: controller, template, and existing Playwright tests.
+
+[glob] src/test/java/**/*IT.java -> completed
+[glob] src/main/**/* -> completed
+[shell] git -C "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2" rev-parse --show-toplevel; ls "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2\.codegraph" -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/*.md -> completed
+[glob] docs/test_cases/*.md -> completed
+[glob] src/test/java/**/*Test.java -> completed
+[grep] El taller cambió -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; git status --short; echo "---"; git log --oneline -8 -> completed
+[grep] scenario = "A|void  -> completed
+[grep] scenario = "A|void  -> completed
+The project convention is clear: sibling ITs (UC-002, UC-005) leave the concurrency branch to `spring-boot-test`, so UC-006's missing A5 is consistent. The real gap is A2's "datos faltantes" — no test proves a missing required field is rejected without losing data. Let me check the build setup.
+
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; ls; echo "---"; Select-String -Path pom.xml -Pattern "playwright|surefire|failsafe|includes|IT" -Context 1,1 -> completed
+[read]  -> completed
+Now I'll reconcile the class: add the missing A2 branch case (dato obligatorio faltante).
+
+[edit]  -> completed
+Now running the browser test class (first run downloads Chromium).
+
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; .\mvnw.cmd -q verify -Dit.test=UC006EditarUnTallerIT -DfailIfNoSpecifiedTests=false 2>&1 | Select-Object -Last 60 -> completed
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; .\mvnw.cmd -q verify "-Dit.test=UC006EditarUnTallerIT" "-DfailIfNoSpecifiedTests=false" 2>&1 | Select-Object -Last 60 -> completed
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; Get-ChildItem target\failsafe-reports -Filter "*.txt" | ForEach-Object { $_.Name; Get-Content $_.FullName | Select-Object -First 40 } -> completed
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; Get-ChildItem target\failsafe-reports -Filter "*.txt" | Select-Object Name, LastWriteTime; echo "=== rerun capture ==="; .\mvnw.cmd verify "-Dit.test=UC006EditarUnTallerIT" "-DfailIfNoSpecifiedTests=false" 2>&1 | Select-String -Pattern "ERROR|BUILD|Tests run:" | Select-Object -Last 30 -> completed
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; .\mvnw.cmd verify "-Dit.test=UC006EditarUnTallerIT" "-DfailIfNoSpecifiedTests=false" > "$env:TEMP\uc006.log" 2>&1; echo "exit=$LASTEXITCODE"; Get-Content "$env:TEMP\uc006.log" | Select-String -Pattern "\[ERROR\]|BUILD |Tests run:" | Select-Object -First 25 -> completed
+Green. Let me confirm stability with one more clean run and review the final diff.
+
+[shell] cd "C:\Users\franj\OneDrive\Escritorio\INTEGRADOR POO 2\Integrador-POO2"; .\mvnw.cmd verify "-Dit.test=UC006EditarUnTallerIT" "-DfailIfNoSpecifiedTests=false" > "$env:TEMP\uc006b.log" 2>&1; echo "exit=$LASTEXITCODE"; Get-Content "$env:TEMP\uc006b.log" | Select-String -Pattern "BUILD |\bIT\b|Tests run: 8" | Select-Object -Last 6; echo "=== diff ==="; git diff --stat; git diff -- src/test/java/edu/unam/talleres/controlador/UC006EditarUnTallerIT.java -> completed
+[execute]  -> completed
+[execute]  -> completed
+Listo. Corrí el skill completo sobre `UC-006` (Estado `Approved`, compuerta OK).
+
+**Qué encontré.** La clase `UC006EditarUnTallerIT` ya existía y cubría el flujo principal (pasos 1-7) y A1, A2, A3, A4, A6, más BR-005. La reconcilié contra la spec.
+
+**Qué cambié.** Agregué un caso a A2: «Datos faltantes o inválidos» menciona primero el *dato obligatorio faltante*, y hasta ahora solo se probaba una fecha inválida. El test nuevo deja vacío el nombre, cambia el cupo, confirma, y afirma tres cosas: el mensaje «El nombre es obligatorio.», que los datos ingresados siguen en el formulario (cupo 7, fecha intacta) y que la base conserva el taller sin cambios (nombre y cupo originales). Eso es BR-001 y la parte «sin perder los datos ingresados» de A2.
+
+**Qué NO agregué, y por qué.** A5 («El taller cambió durante la confirmación») no tiene test en el navegador. La razón es técnica, no pereza: `TallerRepository.buscarParaInscribir` usa `OPTIMISTIC_FORCE_INCREMENT` y la versión **no viaja en el formulario**, así que un cambio hecho antes del POST se relee fresco en la transacción y nunca choca. Forzar el conflicto desde el browser requiere o un mock (que rompería la pantalla entera, porque el GET usa el mismo servicio) o una carrera de lock con timeout (frágil). Ya está cubierto dos veces donde corresponde: `UC006TallerCambiadoTest` (MockMvc, el mensaje se renderiza) y `UC006ConcurrenciaTest` (8 hilos reales, la traducción del conflicto). Es además la convención del proyecto: UC-002 y UC-005 dejan sus ramas de concurrencia fuera del IT.
+
+**Verificación.** `mvnw verify -Dit.test=UC006EditarUnTallerIT`: 8 tests, 0 fallas, BUILD SUCCESS, dos corridas seguidas. La suite unitaria completa (105 tests) también pasó.
+
+Siguiente: `/coverage-check UC-006`
+
+Sesión: ses_d91ef5111ffebN264TshGhAWpV
