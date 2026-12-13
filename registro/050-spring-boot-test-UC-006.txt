@@ -1,0 +1,64 @@
+Comando: /spring-boot-test UC-006
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 03:18:43
+Fin: 2026-12-13 03:21:48  código de salida: 0
+
+I'll start by reading the skill file to follow it precisely.
+
+[read]  -> completed
+[glob] docs/**/UC-006* -> completed
+[glob] src/test/**/*.java -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/java/edu/unam/talleres/**/*Edicion* -> completed
+[glob] src/main/java/edu/unam/talleres/**/*Editar* -> completed
+[glob] src/main/jte/**/*.jte -> completed
+[glob] docs/**/adr/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+Now let me check the existing test conventions once more and run the current UC-006 tests.
+
+[read]  -> error
+[shell] ls; cat pom.xml | Select-String -Pattern "artifactId|java.version|h2|jte" | Select-Object -First 40 -> completed
+[glob] **/UseCase.java -> completed
+[read]  -> completed
+[shell] .\mvnw.cmd -q -o "-Dtest=UC006*" "-DfailIfNoTests=false" test 2>&1 | Select-Object -Last 40 -> completed
+[shell] Get-ChildItem target/surefire-reports -Filter "*UC006*" | Select-Object Name,LastWriteTime; Write-Output "---"; Select-String -Path target/surefire-reports/*.txt -Pattern "Tests run" | Select-Object -First 20 -> completed
+[shell] Get-Content target/surefire-reports/edu.unam.talleres.controlador.UC006EditarUnTallerTest.txt; Write-Output "=== CAMBIADO ==="; Get-Content target/surefire-reports/edu.unam.talleres.controlador.UC006TallerCambiadoTest.txt; Write-Output "=== CONCURRENCIA ==="; Get-Content target/surefire-reports/edu.unam.talleres.servicio.UC006ConcurrenciaTest.txt; Write-Output "=== IT ==="; Get-Content target/surefire-reports/edu.unam.talleres.controlador.UC006EditarUnTallerIT.txt -> completed
+All four UC-006 test classes pass. Let me confirm why the build exited 1.
+
+[shell] .\mvnw.cmd -o "-Dtest=UC006*" "-DfailIfNoTests=false" test 2>&1 | Select-String -Pattern "ERROR|BUILD|Tests run:|FAIL" | Select-Object -First 30 -> completed
+[read]  -> completed
+All 16 UC-006 tests pass. Now reconciling the spec rule by rule, I found a real hole: BR-002's edit-path branches for cupo out of range, nombre over 100 chars, and fecha límite later than fecha de inicio have no test. Let me close it in the A2 test.
+
+[edit]  -> completed
+[shell] .\mvnw.cmd -o "-Dtest=UC006*" "-DfailIfNoTests=false" test 2>&1 | Select-String -Pattern "ERROR|BUILD|Tests run:" | Select-Object -First 20; Write-Output "EXIT=$LASTEXITCODE" -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+[execute]  -> completed
+Skill `spring-boot-test` ejecutado sobre UC-006, flujo completo.
+
+**Status leído:** `Approved` → se prueba. No toqué esa línea.
+
+**Lo que ya existía** (convención del proyecto, respetada: `@SpringBootTest` + `@AutoConfigureMockMvc`, H2 con Flyway, `@UseCase`, `LimpiezaBase`, `RelojFijo`, datos armados en el test):
+- `UC006EditarUnTallerTest` — flujo principal, A1, A2, A3, A4, A6, BR-005
+- `UC006TallerCambiadoTest` — A5 en la pantalla
+- `UC006ConcurrenciaTest` — A5 real, sin mocks
+
+**El hueco que encontré y cerré:** BR-002 nombra tres condiciones del alta que en la ruta de edición no tenían prueba: fecha límite posterior a la de inicio, cupo hasta 100 y nombre hasta 100 caracteres. Las reglas viven en `Taller.validarDatos` (compartidas con UC-001), pero probar el alta no prueba `editar`: si alguien rompía esa validación solo en `editar`, los 16 tests seguían en verde. Agregué esos tres casos al test de A2, con el mensaje exacto de cada regla, la misma vista y la verificación de que no se persiste nada inválido y que el dato ingresado no se pierde.
+
+**Resultado:** `Tests run: 16, Failures: 0, Errors: 0` — BUILD SUCCESS (7 MVC + 7 IT + 1 A5 mock + 1 concurrencia).
+
+No edité `**Status:**` ni corrí la auditoría. No hay cambios en código de producción: las reglas ya estaban en la entidad y el servicio, como corresponde.
+
+Siguiente: /coverage-check UC-006
+
+Sesión: ses_d91f24261ffevW0pKtBWRhP7WA

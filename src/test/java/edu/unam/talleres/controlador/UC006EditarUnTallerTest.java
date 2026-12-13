@@ -144,6 +144,43 @@ class UC006EditarUnTallerTest extends LimpiezaBase {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("La fecha de inicio debe ser posterior a la fecha actual.")));
 
+        // BR-002: la fecha límite no es posterior a la de inicio.
+        mockMvc.perform(post("/talleres/editar")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Taller de Java")
+                        .param("fecha", DatosPrueba.fechaInicio())
+                        .param("fechaLimite", DatosPrueba.fecha(DatosPrueba.FECHA_INICIO.plusDays(5)))
+                        .param("cupo", "3"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editar/formulario"))
+                .andExpect(content().string(containsString(
+                        "La fecha límite de inscripción debe ser posterior a la fecha actual y no posterior a la fecha de inicio.")));
+
+        // BR-002: el cupo admite hasta cien.
+        mockMvc.perform(post("/talleres/editar")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", "Taller de Java")
+                        .param("fecha", DatosPrueba.fechaInicio())
+                        .param("fechaLimite", DatosPrueba.fechaLimite())
+                        .param("cupo", "101"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editar/formulario"))
+                .andExpect(content().string(containsString(
+                        "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
+
+        // BR-002: el nombre admite hasta cien caracteres, y el dato ingresado no se pierde.
+        String nombreLargo = "a".repeat(101);
+        mockMvc.perform(post("/talleres/editar")
+                        .param("tallerId", taller.getId().toString())
+                        .param("nombre", nombreLargo)
+                        .param("fecha", DatosPrueba.fechaInicio())
+                        .param("fechaLimite", DatosPrueba.fechaLimite())
+                        .param("cupo", "3"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editar/formulario"))
+                .andExpect(content().string(containsString("El nombre del taller admite hasta cien caracteres.")))
+                .andExpect(content().string(containsString("value=\"" + nombreLargo + "\"")));
+
         Taller guardado = talleres.findById(taller.getId()).orElseThrow();
         assertEquals("Taller de Java", guardado.getNombre());
         assertEquals(DatosPrueba.FECHA_INICIO, guardado.getFecha());
