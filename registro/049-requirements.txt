@@ -1,0 +1,6 @@
+Comando: /requirements 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 00:48:51
+Fin: 2026-12-13 00:58:19  código de salida: 0
+(sin python: el detalle está en registro/049-requirements.export.json)
+Sesión: ses_d927b793effeRh29GeKIidypWz

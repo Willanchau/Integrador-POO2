@@ -9,7 +9,7 @@
 **Trigger:** El bedel detecta un dato equivocado en un taller que todavía puede editar  
 **Status:** Approved  
 
-**Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
+**Requirements:** [FR-006, NFR-001, NFR-002, NFR-003, C-001, C-002, C-003, C-004](../requirements.md)
 
 ## Preconditions
 

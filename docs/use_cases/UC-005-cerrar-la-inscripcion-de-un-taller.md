@@ -9,7 +9,7 @@
 **Trigger:** El bedel decide que un taller no reciba más inscripciones antes de su fecha límite de inscripción  
 **Status:** Approved  
 
-**Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
+**Requirements:** [FR-005, NFR-001, NFR-002, NFR-003, C-001, C-002, C-003, C-004](../requirements.md)
 
 ## Preconditions
 
