@@ -21,7 +21,7 @@ Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripci�
 | inscripcion_cerrada | Indica si el bedel cerró la inscripción antes de la fecha límite; por defecto falso | Boolean | 1 | Not Null |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
 
-**Constraints:** La fecha de alta del taller debe ser anterior a la fecha límite de inscripción, y la fecha límite no puede ser posterior a la fecha de inicio. Un taller con `inscripcion_cerrada` en verdadero no acepta inscripciones aunque no haya vencido la fecha límite. El cierre no se revierte y no modifica las inscripciones existentes.
+**Constraints:** La fecha de inicio debe ser posterior a la fecha de alta (hoy), y la fecha límite de inscripción debe ser posterior a la fecha de alta y no posterior a la fecha de inicio. Un taller con `inscripcion_cerrada` en verdadero no acepta inscripciones aunque no haya vencido la fecha límite. El cierre no se revierte y no modifica las inscripciones existentes.
 
 ### INSCRIPCION
 

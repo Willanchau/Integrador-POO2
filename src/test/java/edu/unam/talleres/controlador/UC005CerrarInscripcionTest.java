@@ -170,7 +170,7 @@ class UC005CerrarInscripcionTest extends LimpiezaBase {
     }
 
     @Test
-    @UseCase(id = "UC-005", businessRules = { "BR-001" })
+    @UseCase(id = "UC-005", scenario = "A5: Falta elegir el taller", businessRules = { "BR-001" })
     void rechazaElTallerFaltante() throws Exception {
         mockMvc.perform(post("/inscripciones/cerrar"))
                 .andExpect(status().isOk())

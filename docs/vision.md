@@ -4,13 +4,13 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar, consultar la lista y cerrar anticipadamente la inscripción debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente y consulta los inscriptos de un taller.
+- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y cierra anticipadamente la inscripción de un taller.
 
 # Los talleres
 
