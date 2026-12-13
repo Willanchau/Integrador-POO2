@@ -1,9 +1,9 @@
 # Talleres — Integrador de POO II
 
 Aplicación web para que la bedelía de la facultad administre los talleres de
-extensión sin planillas: da de alta talleres, inscribe participantes, cancela
-inscripciones, consulta los inscriptos y cierra la inscripción de un taller
-antes de su fecha límite.
+extensión sin planillas: da de alta y edita talleres, inscribe participantes,
+cancela inscripciones, consulta los inscriptos y cierra la inscripción de un
+taller antes de su fecha límite.
 
 El proyecto corresponde al integrador de **Programación Orientada a Objetos II**
 y usa un único módulo Maven con Spring Boot.
@@ -17,6 +17,7 @@ y usa un único módulo Maven con Spring Boot.
 | UC-003 Cancelar una inscripción | `/inscripciones/cancelar` |
 | UC-004 Consultar inscriptos | `/talleres` |
 | UC-005 Cerrar la inscripción de un taller | `/inscripciones/cerrar` |
+| UC-006 Editar un taller | `/talleres/editar` |
 
 Reglas centrales:
 
@@ -26,6 +27,9 @@ Reglas centrales:
   la cierre antes.
 - Cancelar no borra la inscripción: la deja como constancia sin vigencia.
 - Cerrar la inscripción no cancela a los inscriptos vigentes.
+- La edición solo se ofrece para talleres con la fecha de inicio y la fecha
+  límite posteriores a hoy, aplica las reglas del alta y no deja el cupo por
+  debajo de los inscriptos vigentes. No reabre una inscripción cerrada.
 
 ## Extensiones elegidas
 
@@ -34,7 +38,11 @@ Reglas centrales:
   cerrado deja de ofrecerse para inscribir y no recibe nuevas inscripciones, pero
   conserva las inscripciones vigentes y su fecha límite no cambia. El cierre es
   definitivo: no hay operación para reabrirlo.
-- No se implementó una segunda extensión.
+- **Editar un taller (chica, UC-006).** El bedel puede corregir el nombre, la
+  fecha de inicio, la fecha límite de inscripción o el cupo de un taller cuyas
+  fechas todavía permiten cumplir las reglas del alta. La edición conserva las
+  inscripciones, no reabre una inscripción cerrada y no permite un cupo menor
+  que la cantidad de inscriptos vigentes.
 
 ## Stack
 
@@ -131,6 +139,8 @@ Las decisiones están registradas en `docs/adr/`:
   `America/Argentina/Buenos_Aires`; las pruebas usan un reloj fijo.
 - ADR-011: el cierre anticipado de la inscripción es un estado del taller
   (`inscripcion_cerrada`), definitivo y sin cancelar inscripciones.
+- ADR-012: la edición reutiliza las reglas del alta, solo se ofrece para
+  talleres con fechas futuras y conserva las inscripciones y el cierre.
 
 ## Documentación
 

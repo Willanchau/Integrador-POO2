@@ -4,17 +4,17 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar, consultar la lista y cerrar anticipadamente la inscripción debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editar un taller, inscribir, cancelar, consultar la lista y cerrar anticipadamente la inscripción debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y cierra anticipadamente la inscripción de un taller.
+- **Bedel**: da de alta un taller, edita un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y cierra anticipadamente la inscripción de un taller.
 
 # Los talleres
 
-Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y recibe inscripciones hasta la fecha límite inclusive. El bedel puede cerrar la inscripción antes de esa fecha; el cierre es definitivo y no cancela las inscripciones vigentes.
+Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y recibe inscripciones hasta la fecha límite inclusive. El bedel puede cerrar la inscripción antes de esa fecha; el cierre es definitivo y no cancela las inscripciones vigentes. También puede corregir el nombre, las fechas o el cupo de un taller mientras sus fechas sigan permitiendo cumplir las reglas del alta. La edición no reabre una inscripción cerrada ni deja el cupo por debajo de los inscriptos vigentes.
 
 # La inscripción
 
