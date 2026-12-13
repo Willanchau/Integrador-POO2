@@ -1,10 +1,5 @@
 package edu.unam.talleres.controlador;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
-
 import edu.unam.talleres.dto.FormularioAltaTaller;
 import edu.unam.talleres.modelo.TallerException;
 import edu.unam.talleres.servicio.TallerService;
@@ -19,9 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/talleres")
 public class TallerController {
-
-    private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     private final TallerService talleres;
 
@@ -44,36 +36,14 @@ public class TallerController {
     public String confirmar(@RequestParam String nombre, @RequestParam String fecha,
             @RequestParam String fechaLimite, @RequestParam String cupo, Model model, RedirectAttributes redirect) {
         try {
-            talleres.darDeAlta(nombre, fecha(fecha, "La fecha de inicio"), fecha(fechaLimite,
-                    "La fecha límite de inscripción"), cupo(cupo));
+            talleres.darDeAlta(nombre, Fechas.leer(fecha, "La fecha de inicio"),
+                    Fechas.leer(fechaLimite, "La fecha límite de inscripción"), Fechas.leerCupo(cupo));
             redirect.addFlashAttribute("mensaje", "Taller dado de alta.");
             return "redirect:/talleres/nuevo";
         } catch (TallerException ex) {
             model.addAttribute("formulario",
                     FormularioAltaTaller.conError(nombre, fecha, fechaLimite, cupo, ex.getMessage()));
             return "alta/formulario";
-        }
-    }
-
-    private LocalDate fecha(String texto, String campo) {
-        if (texto == null || texto.isBlank()) {
-            throw new TallerException(campo + " es obligatoria.");
-        }
-        try {
-            return LocalDate.parse(texto.strip(), FORMATO_FECHA);
-        } catch (DateTimeParseException ex) {
-            throw new TallerException(campo + " se carga con formato dd/mm/aaaa.");
-        }
-    }
-
-    private int cupo(String texto) {
-        if (texto == null || texto.isBlank()) {
-            throw new TallerException("El cupo es obligatorio.");
-        }
-        try {
-            return Integer.parseInt(texto.strip());
-        } catch (NumberFormatException ex) {
-            throw new TallerException("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
         }
     }
 }
