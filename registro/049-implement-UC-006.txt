@@ -1,0 +1,86 @@
+Comando: /implement UC-006
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 03:16:16
+Fin: 2026-12-13 03:18:36  código de salida: 0
+
+[read]  -> completed
+[glob] .opencode/skills/implement/** -> completed
+[glob] docs/**/*.md -> completed
+[glob] src/main/**/* -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] ^# |^Status:|^## Status -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[grep] UC-006 -> completed
+[shell] git status --short; git log --oneline -8 -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] mvnw* -> completed
+[shell] .\mvnw.cmd -q -o test-compile 2>&1 | Select-Object -Last 40 -> completed
+[shell] .\mvnw.cmd -q -o test-compile; "EXIT=$LASTEXITCODE" -> completed
+Corrí el skill completo sobre UC-006, no un chequeo abreviado. Resumen:
+
+## Estado
+`**Status:** Approved` → corresponde implementar.
+
+## Reconciliación (ya existía)
+UC-006 ya estaba implementado en el commit `541ea82` (más `UC006EditarUnTallerTest`, `UC006TallerCambiadoTest`, `UC006ConcurrenciaTest`, `UC006EditarUnTallerIT`). No creé ni dupliqué nada: verifiqué pieza por pieza contra la especificación y las ADR.
+
+| Spec | Dónde vive | Estado |
+|---|---|---|
+| Steps 1-3: lista de editables | `EdicionTallerService.editables()` + select en `editar/formulario.jte` | ✔ |
+| Step 4: datos actuales | `GET /talleres/editar?tallerId=…` → `TallerEditable` | ✔ |
+| Steps 5-7 | `POST /talleres/editar` → `editar(...)` + flash «Taller actualizado.» | ✔ |
+| A1: no hay editables | «No hay talleres para editar.» | ✔ |
+| A2: datos inválidos | `conError(...)` conserva lo ingresado; mensajes en español | ✔ |
+| A3: cupo bajo los vigentes | «El cupo no puede ser menor que la cantidad de inscriptos vigentes.» | ✔ (acepta igual) |
+| A4: taller no disponible | «El taller elegido no es válido.» | ✔ |
+| A5: cambió al confirmar | `@TraducirConflicto("El taller cambió y la edición no se guardó.")` + `@Version` (ADR-003/ADR-008) | ✔ |
+| A6: abandona | Nada se persiste hasta el POST | ✔ |
+| BR-001 | Service (taller) + `Fechas`/`Taller` (resto) | ✔ |
+| BR-002 | `Taller.editar` → `validarDatos(...)` con la fecha del día (ADR-012) | ✔ marca `UC-006 BR-002` |
+| BR-003 | `Taller.sePuedeEditar(hoy)`, usada en lista, búsqueda y confirmación | ✔ |
+| BR-004 | `Taller.editar(..., vigentes)` | ✔ |
+| BR-005 | `editar` no toca `inscripcionCerrada` ni inscripciones | ✔ |
+
+También verifiqué: paquetes por capa (ADR-005), transacción en el servicio (ADR-001), reglas en la entidad (ADR-002), `Optional` (ADR-006), `Clock` inyectado (ADR-010), marco compartido y entrada «Editar un taller» con `activo = "editar"` (ADR-004/ADR-012), glosario sin sinónimos de *Avoid*, JTE precompilado (`generate` en `generate-sources`, `sourceDirectory`, `contentType`, `use-precompiled-templates=true`, `development-mode=false`).
+
+## No toqué nada
+Ni `**Status:**`, ni migraciones (el esquema no cambia: ADR-012 lo dice explícito), ni tests.
+
+## Compilación
+`.\mvnw.cmd -q -o test-compile` → `EXIT=0` (compila main, plantillas JTE precompiladas y tests).
+
+## Preguntas abiertas
+Ninguna. No encontré huecos ni desvíos entre `UC-006` y el código.
+
+Siguiente: `/spring-boot-test UC-006`
+
+Sesión: ses_d91f48106ffe4gyH7WYwk3VirS
