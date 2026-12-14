@@ -1,0 +1,6 @@
+Comando: /spring-boot-test UC-006
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 22:48:57
+Fin: 2026-12-13 23:03:53  código de salida: 0
+(sin python: el detalle está en registro/052-spring-boot-test-UC-006.export.json)
+Sesión: ses_d8dc2e276ffekdURY1veKgpL3A
