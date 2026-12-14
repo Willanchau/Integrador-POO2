@@ -165,4 +165,70 @@ class TallerTest {
         assertThrows(InscripcionException.class,
                 () -> taller.inscribir("Ana", "12345678", 0, true));
     }
+
+    @Test
+    void sePuedeEditarSoloConLasDosFechasFuturas() {
+        assertTrue(taller("Taller", INICIO, LIMITE, 10).sePuedeEditar(HOY));
+        assertFalse(new Taller("Taller", INICIO, HOY.minusDays(1), 10, HOY.minusDays(30))
+                .sePuedeEditar(HOY));
+        assertFalse(new Taller("Taller", HOY.minusDays(1), HOY.minusDays(5), 10, HOY.minusDays(30))
+                .sePuedeEditar(HOY));
+    }
+
+    @Test
+    void editarCambiaElNombreLasFechasYElCupo() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+        LocalDate nuevoInicio = INICIO.plusDays(1);
+        LocalDate nuevoLimite = LIMITE.plusDays(1);
+
+        taller.editar("  Taller de Java  ", nuevoInicio, nuevoLimite, 5, 0, HOY);
+
+        assertEquals("Taller de Java", taller.getNombre());
+        assertEquals(nuevoInicio, taller.getFecha());
+        assertEquals(nuevoLimite, taller.getFechaLimite());
+        assertEquals(5, taller.getCupo());
+    }
+
+    @Test
+    void editarAplicaLasReglasDelAlta() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+
+        assertThrows(TallerException.class, () -> taller.editar("", INICIO, LIMITE, 10, 0, HOY));
+        assertThrows(TallerException.class, () -> taller.editar("Taller", HOY, LIMITE, 10, 0, HOY));
+        assertThrows(TallerException.class,
+                () -> taller.editar("Taller", INICIO, INICIO.plusDays(1), 10, 0, HOY));
+        assertThrows(TallerException.class, () -> taller.editar("Taller", INICIO, LIMITE, 0, 0, HOY));
+        assertThrows(TallerException.class, () -> taller.editar("Taller", INICIO, LIMITE, 101, 0, HOY));
+        assertThrows(TallerException.class,
+                () -> taller.editar("a".repeat(101), INICIO, LIMITE, 10, 0, HOY));
+    }
+
+    @Test
+    void noSeEditaUnTallerQueDejoDeSerEditable() {
+        Taller taller = new Taller("Taller", HOY.minusDays(1), HOY.minusDays(5), 10,
+                HOY.minusDays(30));
+
+        assertThrows(InscripcionException.class,
+                () -> taller.editar("Taller de Java", INICIO, LIMITE, 5, 0, HOY));
+    }
+
+    @Test
+    void editarNoDejaElCupoPorDebajoDeLosVigentes() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+
+        assertThrows(TallerException.class, () -> taller.editar("Taller", INICIO, LIMITE, 1, 2, HOY));
+
+        taller.editar("Taller", INICIO, LIMITE, 2, 2, HOY);
+        assertEquals(2, taller.getCupo());
+    }
+
+    @Test
+    void editarNoReabreLaInscripcionCerrada() {
+        Taller taller = taller("Taller", INICIO, LIMITE, 10);
+        taller.cerrarInscripcion(HOY);
+
+        taller.editar("Taller de Java", INICIO, LIMITE, 5, 0, HOY);
+
+        assertFalse(taller.inscripcionAbierta(HOY));
+    }
 }
